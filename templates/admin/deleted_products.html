@@ -106,7 +106,11 @@
 .modal-field-value { font-size:0.875rem; font-weight:600; color:var(--adm-text); }
 .modal-desc { background:#f8faf7; border:1px solid var(--adm-border); border-radius:10px; padding:0.75rem 0.9rem; }
 .modal-desc-label { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--adm-muted); margin-bottom:0.4rem; }
-.modal-desc-text { font-size:0.84rem; color:var(--adm-text); line-height:1.55; white-space:pre-wrap; }
+.modal-desc-text { font-size:0.84rem; color:var(--adm-text); line-height:1.6; }
+.modal-desc-text p { margin:0 0 0.5rem; }
+.modal-desc-text p:last-child { margin-bottom:0; }
+.modal-desc-text ul, .modal-desc-text ol { margin:0 0 0.5rem; padding-left:1.3rem; }
+.modal-desc-text li { margin-bottom:0.2rem; }
 .modal-images-row { display:flex; gap:0.5rem; flex-wrap:wrap; }
 .modal-thumb { width:52px; height:52px; border-radius:8px; object-fit:contain; background:#f5f7f4; border:1px solid var(--adm-border); }
 .modal-variants { display:flex; flex-direction:column; gap:0.5rem; }
@@ -263,6 +267,14 @@ async function openDetails(id) {
 
 let currentName = '';
 
+function field(label, value) {
+    if (!value && value !== 0) return '';
+    return `<div class="modal-field">
+        <div class="modal-field-label">${label}</div>
+        <div class="modal-field-value">${escHtml(String(value))}</div>
+    </div>`;
+}
+
 function renderModal(p) {
     const price = p.discount_price
         ? `<span style="text-decoration:line-through;color:#9aa095;font-size:0.85rem;">€${parseFloat(p.price).toFixed(2)}</span>
@@ -277,15 +289,21 @@ function renderModal(p) {
         ? `<span class="stock-pill in"><i class="fas fa-check-circle"></i> Në stok</span>`
         : `<span class="stock-pill out"><i class="fas fa-times-circle"></i> Pa stok</span>`;
 
-    let extraImages = '';
-    const imgs = (p.images || []).filter(u => u && u !== p.image_url).slice(0, 8);
-    if (imgs.length > 0) {
-        extraImages = `<div>
-            <div class="modal-field-label" style="margin-bottom:0.5rem;">Imazhe të tjera</div>
-            <div class="modal-images-row">${imgs.map(u => `<img src="${u}" class="modal-thumb" alt="">`).join('')}</div>
-        </div>`;
-    }
+    // Labels/badges
+    const labelsHtml = (p.labels || []).length > 0
+        ? `<div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.4rem;">
+            ${p.labels.map(l => `<span style="background:#eef5ee;color:#4F5D4E;border-radius:20px;padding:0.15rem 0.6rem;font-size:0.7rem;font-weight:700;">${escHtml(l)}</span>`).join('')}
+           </div>` : '';
 
+    // All extra images (including main)
+    const allImgs = (p.images || []).filter(u => u).slice(0, 10);
+    const imagesHtml = allImgs.length > 0
+        ? `<div>
+            <div class="modal-field-label" style="margin-bottom:0.5rem;">Imazhet (${allImgs.length})</div>
+            <div class="modal-images-row">${allImgs.map(u => `<img src="${u}" class="modal-thumb" alt="">`).join('')}</div>
+           </div>` : '';
+
+    // Variants
     let variantsHtml = '';
     if (p.variants && p.variants.length > 0) {
         variantsHtml = `<div>
@@ -293,52 +311,51 @@ function renderModal(p) {
             <div class="modal-variants">
                 ${p.variants.map(v => `
                     <div class="modal-variant-row">
-                        <span class="modal-variant-name">${v.name || '—'}</span>
+                        <div>
+                            <span class="modal-variant-name">${escHtml(v.name || '—')}</span>
+                            ${v.sku ? `<span style="font-size:0.7rem;color:#9aa095;margin-left:0.5rem;">SKU: ${escHtml(v.sku)}</span>` : ''}
+                        </div>
                         ${v.price ? `<span class="modal-variant-price">€${parseFloat(v.price).toFixed(2)}</span>` : ''}
                     </div>`).join('')}
             </div>
         </div>`;
     }
 
-    let descHtml = '';
-    if (p.description && p.description.trim()) {
-        descHtml = `<div class="modal-desc">
-            <div class="modal-desc-label">Përshkrimi</div>
-            <div class="modal-desc-text">${escHtml(p.description)}</div>
+    // Rich text sections — render as HTML (description comes from our own editor, trusted)
+    function richSection(label, html) {
+        if (!html || !html.trim()) return '';
+        return `<div class="modal-desc">
+            <div class="modal-desc-label">${label}</div>
+            <div class="modal-desc-text" style="font-size:0.84rem;line-height:1.6;">${html}</div>
         </div>`;
     }
 
     document.getElementById('modal-body').innerHTML = `
         <div class="modal-product-header">
             ${imgHtml}
-            <div>
+            <div style="min-width:0;">
                 <p class="modal-product-name">${escHtml(p.name)}</p>
                 <span class="modal-product-brand">${escHtml(p.brand || '')}</span>
                 <div style="margin-top:0.5rem;">${price}</div>
-                <div style="margin-top:0.4rem;">${stockHtml}</div>
+                <div style="margin-top:0.4rem;display:flex;align-items:center;gap:0.5rem;">${stockHtml}</div>
+                ${labelsHtml}
             </div>
         </div>
         <div class="modal-grid">
-            <div class="modal-field">
-                <div class="modal-field-label">Kategoria</div>
-                <div class="modal-field-value">${escHtml(p.category || '—')}</div>
-            </div>
-            <div class="modal-field">
-                <div class="modal-field-label">Nënkategoria</div>
-                <div class="modal-field-value">${escHtml(p.subcategory || '—')}</div>
-            </div>
-            ${p.size ? `<div class="modal-field">
-                <div class="modal-field-label">Madhësia</div>
-                <div class="modal-field-value">${escHtml(p.size)}</div>
-            </div>` : ''}
-            ${p.variants_count > 0 ? `<div class="modal-field">
-                <div class="modal-field-label">Variante</div>
-                <div class="modal-field-value">${p.variants_count}</div>
-            </div>` : ''}
+            ${field('Kategoria', p.category)}
+            ${field('Nënkategoria', p.subcategory)}
+            ${field('Madhësia / Sasia', p.size)}
+            ${field('SKU', p.sku)}
+            ${field('Oferta', p.offer_name)}
+            ${field('Grupi i varianteve', p.variant_group)}
+            ${p.variants_count > 0 ? field('Nr. i varianteve', p.variants_count) : ''}
+            ${field('Krijuar më', p.created_at)}
         </div>
-        ${extraImages}
+        ${imagesHtml}
         ${variantsHtml}
-        ${descHtml}
+        ${richSection('Përshkrimi', p.description)}
+        ${richSection('Si përdoret', p.how_to_use)}
+        ${richSection('Përbërësit kryesorë', p.key_ingredients)}
     `;
 
     document.getElementById('modal-del-btn').onclick = () => { closeModal(); permanentDelete(p.id, p.name); };

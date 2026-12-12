@@ -966,6 +966,12 @@ def product_details_json(product_id):
     if not p:
         return jsonify({'error': 'not found'}), 404
     variants = p.get('variants', [])
+    created = p.get('created_at')
+    created_str = created.strftime('%d/%m/%Y %H:%M') if hasattr(created, 'strftime') else str(created or '')
+    labels = []
+    if p.get('featured'): labels.append('I veçuar')
+    if p.get('is_best_seller'): labels.append('Best Seller')
+    if p.get('is_pharmacist_choice'): labels.append('Zgjedhja e Farmacistit')
     return jsonify({
         'id': str(p['_id']),
         'name': p.get('name', ''),
@@ -975,13 +981,19 @@ def product_details_json(product_id):
         'price': p.get('price'),
         'discount_price': p.get('discount_price'),
         'size': p.get('size', ''),
+        'sku': p.get('sku', ''),
         'description': p.get('description', ''),
+        'how_to_use': p.get('how_to_use', ''),
+        'key_ingredients': p.get('key_ingredients', ''),
         'image_url': p.get('image_url', ''),
         'images': p.get('images', []),
         'in_stock': p.get('in_stock', True),
+        'offer_name': p.get('offer_name', ''),
+        'variant_group': p.get('variant_group', ''),
+        'labels': labels,
         'variants_count': len(variants),
-        'variants': [{'name': v.get('name',''), 'price': v.get('price'), 'images': v.get('images',[])} for v in variants],
-        'created_at': str(p.get('created_at', '')),
+        'variants': [{'name': v.get('name',''), 'price': v.get('price'), 'sku': v.get('sku','')} for v in variants],
+        'created_at': created_str,
     })
 
 
