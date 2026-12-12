@@ -820,6 +820,11 @@ def new_product():
         option_groups, variants, base_price, base_discount = _parse_option_groups(
             request.form.get('option_groups_json', '')
         )
+        if not main_img and variants:
+            first_imgs = next((v.get('images') for v in variants if v.get('images')), None)
+            if first_imgs:
+                main_img = first_imgs[0]
+                images = first_imgs
         product_data = _build_product_data(main_img, images, option_groups, variants, base_price, base_discount)
         product_data['image_upload_status'] = 'done'
         Product.create(product_data)
@@ -870,6 +875,11 @@ def edit_product(product_id):
             request.form.get('option_groups_json', ''),
             existing_variants=product.get('variants') or []
         )
+        if not main_img and variants:
+            first_imgs = next((v.get('images') for v in variants if v.get('images')), None)
+            if first_imgs:
+                main_img = first_imgs[0]
+                images = first_imgs
         product_data = _build_product_data(main_img, images, option_groups, variants, base_price, base_discount)
         product_data['image_upload_status'] = 'done'
         Product.update(product_id, product_data)
