@@ -2,89 +2,148 @@
 {% block title %}Produktet e Fshira — Meld Pharm Admin{% endblock %}
 {% block page_title %}Produktet e Fshira{% endblock %}
 
-{% block content %}
+{% block page_action %}
+<a href="{{ url_for('admin.products_page') }}" class="topbar-btn" style="background:var(--adm-card);color:var(--adm-text)!important;border:1px solid var(--adm-border);box-shadow:none;">
+    <i class="fas fa-arrow-left"></i> <span class="hide-on-mobile">Kthehu</span>
+</a>
+{% endblock %}
+
+{% block admin_content %}
 <style>
-.del-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.25rem; flex-wrap:wrap; gap:0.75rem; }
-.del-header h2 { font-size:1.1rem; font-weight:700; color:#1a1f18; margin:0; }
-.del-back { display:inline-flex; align-items:center; gap:0.4rem; color:#4a7c59; font-size:0.875rem; font-weight:600; text-decoration:none; }
-.del-back:hover { text-decoration:underline; }
-.del-search { display:flex; gap:0.5rem; }
-.del-search input { border:1.5px solid #d8ddd5; border-radius:8px; padding:0.5rem 0.9rem; font-size:0.875rem; outline:none; min-width:220px; }
-.del-search input:focus { border-color:#4a7c59; }
-.del-search button { background:#4a7c59; color:#fff; border:none; border-radius:8px; padding:0.5rem 1rem; font-size:0.875rem; font-weight:600; cursor:pointer; }
-.del-count { font-size:0.8rem; color:#8a9186; margin-bottom:1rem; }
-.prod-table-card { background:#fff; border:1px solid #eef0ed; border-radius:14px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.04); }
+:root { --adm-primary: #4F5D4E; }
+
+.pf-bar { background:var(--adm-card); border:1px solid var(--adm-border); border-radius:var(--adm-radius); padding:1rem 1.25rem; margin-bottom:1rem; }
+.pf-row { display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap; }
+.pf-search { position:relative; flex:1; min-width:200px; max-width:340px; }
+.pf-search i { position:absolute; left:0.75rem; top:50%; transform:translateY(-50%); color:#9aa095; font-size:0.8rem; pointer-events:none; }
+.pf-search input {
+    width:100%; height:38px; padding:0 0.75rem 0 2.2rem;
+    border:1.5px solid var(--adm-border); border-radius:9px; font-size:0.84rem;
+    background:#fafafa; color:var(--adm-text); outline:none; box-sizing:border-box; font-family:inherit;
+}
+.pf-search input:focus { border-color:var(--adm-accent); background:#fff; }
+.pf-count-badge { font-size:0.78rem; color:var(--adm-muted); margin-left:auto; white-space:nowrap; }
+.btn-search {
+    height:38px; padding:0 1rem; border-radius:9px; border:none;
+    background:var(--adm-accent); color:#fff; font-size:0.83rem; font-weight:700;
+    cursor:pointer; display:inline-flex; align-items:center; gap:0.4rem; transition:all 0.15s; font-family:inherit;
+}
+.btn-search:hover { background:#3d4a3c; }
+.pf-chip {
+    display:inline-flex; align-items:center; gap:0.35rem;
+    height:38px; padding:0 0.85rem; border-radius:9px;
+    font-size:0.8rem; font-weight:700;
+    border:1.5px solid var(--adm-border); background:#fafafa; color:#6b7280;
+    cursor:pointer; transition:all 0.15s; text-decoration:none; box-sizing:border-box; font-family:inherit;
+}
+.pf-chip:hover { background:#fef2f2; border-color:#dc2626; color:#dc2626; }
+
+.prod-table-card { background:var(--adm-card); border:1px solid var(--adm-border); border-radius:var(--adm-radius); overflow:hidden; box-shadow:var(--adm-shadow); }
 .prod-table { width:100%; border-collapse:collapse; }
-.prod-table thead tr { border-bottom:2px solid #eef0ed; background:#fafafa; }
-.prod-table thead th { padding:0.7rem 1rem; font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#8a9186; text-align:left; }
-.prod-table tbody tr { border-bottom:1px solid #f3f4f2; }
+.prod-table thead tr { border-bottom:2px solid var(--adm-border); background:#fafafa; }
+.prod-table thead th { padding:0.7rem 1rem; font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--adm-muted); text-align:left; }
+.prod-table tbody tr { border-bottom:1px solid #f3f4f2; transition:background 0.12s; }
 .prod-table tbody tr:last-child { border-bottom:none; }
+.prod-table tbody tr:hover td { background:#f8faf7; }
+.prod-table tbody tr td:first-child { border-left:3px solid transparent; transition:border-color 0.15s; }
+.prod-table tbody tr:hover td:first-child { border-left-color:var(--adm-accent); }
 .prod-table tbody td { padding:0.7rem 1rem; vertical-align:middle; font-size:0.875rem; }
-.prod-thumb { width:40px; height:40px; object-fit:contain; border-radius:6px; border:1px solid #eef0ed; }
-.prod-name { font-weight:600; color:#1a1f18; }
-.prod-brand { font-size:0.78rem; color:#8a9186; }
-.del-actions { display:flex; gap:0.5rem; align-items:center; }
-.btn-restore { background:#4a7c59; color:#fff; border:none; border-radius:7px; padding:0.4rem 0.9rem; font-size:0.8rem; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:0.35rem; transition:background 0.15s; }
-.btn-restore:hover { background:#3a6147; }
-.btn-perm-del { background:#fff; color:#dc2626; border:1.5px solid #fecaca; border-radius:7px; padding:0.4rem 0.9rem; font-size:0.8rem; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:0.35rem; transition:all 0.15s; }
+
+.prod-img-wrap { width:44px; height:44px; border-radius:9px; overflow:hidden; background:#f5f7f4; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+.prod-img-wrap img { width:100%; height:100%; object-fit:contain; }
+.prod-img-wrap .no-img { color:#d1d5d0; font-size:1rem; }
+.prod-name { font-size:0.875rem; font-weight:700; color:var(--adm-text); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:300px; }
+.prod-size { font-size:0.75rem; color:#9aa095; display:block; }
+.prod-brand-lbl { font-size:0.7rem; font-weight:700; color:var(--adm-muted); text-transform:uppercase; letter-spacing:0.04em; }
+.cat-badge { display:inline-block; padding:0.2rem 0.55rem; border-radius:6px; font-size:0.73rem; font-weight:700; background:#f3f4f2; color:#475569; }
+
+.row-actions { display:flex; align-items:center; gap:0.4rem; justify-content:flex-end; }
+.btn-restore {
+    display:inline-flex; align-items:center; gap:0.4rem;
+    height:30px; padding:0 0.75rem; border-radius:7px; border:none;
+    background:var(--adm-accent); color:#fff; font-size:0.76rem; font-weight:700;
+    cursor:pointer; transition:all 0.15s; white-space:nowrap; font-family:inherit;
+}
+.btn-restore:hover { background:#3d4a3c; transform:translateY(-1px); }
+.btn-perm-del {
+    width:30px; height:30px; border-radius:7px;
+    background:#fafafa; color:#dc2626; border:1.5px solid #fecaca;
+    font-size:0.75rem; cursor:pointer; transition:all 0.15s;
+    display:flex; align-items:center; justify-content:center; font-family:inherit;
+}
 .btn-perm-del:hover { background:#fef2f2; border-color:#dc2626; }
-.empty-del { text-align:center; padding:3rem 1rem; color:#8a9186; }
-.empty-del i { font-size:2.5rem; margin-bottom:0.75rem; color:#d1d5d0; display:block; }
-.row-removing { opacity:0; transition:opacity 0.3s; }
+
+.empty-state { text-align:center; padding:4rem 1rem; }
+.empty-icon-wrap { width:60px; height:60px; border-radius:50%; background:#f0fdf4; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem; }
+.empty-icon-wrap i { font-size:1.4rem; color:#16a34a; }
+.empty-state h3 { font-size:1rem; font-weight:700; color:var(--adm-text); margin:0 0 0.35rem; }
+.empty-state p { font-size:0.875rem; color:var(--adm-muted); margin:0; }
+
+@keyframes rowFadeOut { to { opacity:0; transform:translateX(16px); } }
+.row-removing { animation:rowFadeOut 0.3s ease forwards; pointer-events:none; }
 </style>
 
-<div class="del-header">
-    <div style="display:flex;align-items:center;gap:1rem;">
-        <a href="{{ url_for('admin.products_page') }}" class="del-back">
-            <i class="fas fa-arrow-left"></i> Kthehu te Produktet
+<form method="GET" class="pf-bar">
+    <div class="pf-row">
+        <div class="pf-search">
+            <i class="fas fa-search"></i>
+            <input type="text" name="q" value="{{ search_q }}" placeholder="Kërko në të fshira...">
+        </div>
+        <button type="submit" class="btn-search"><i class="fas fa-search"></i> Kërko</button>
+        {% if search_q %}
+        <a href="{{ url_for('admin.deleted_products') }}" class="pf-chip">
+            <i class="fas fa-times"></i> Pastro
         </a>
-        <h2><i class="fas fa-trash-alt" style="color:#dc2626;margin-right:0.4rem;"></i>Produktet e Fshira</h2>
+        {% endif %}
+        <span class="pf-count-badge" id="del-count">
+            {{ products|length }} produkte të fshira
+        </span>
     </div>
-    <form class="del-search" method="GET">
-        <input type="text" name="q" value="{{ search_q }}" placeholder="Kërko në të fshira...">
-        <button type="submit"><i class="fas fa-search"></i> Kërko</button>
-    </form>
-</div>
-
-<p class="del-count">{{ products|length }} produkt{{ 'e' if products|length != 1 else '' }} të fshir{{ 'a' if products|length != 1 else '' }}</p>
+</form>
 
 <div class="prod-table-card">
     {% if products %}
     <table class="prod-table">
         <thead>
             <tr>
-                <th style="width:50px;"></th>
-                <th>Emri</th>
-                <th>Brendi</th>
-                <th>Kategoria</th>
+                <th style="width:52px;"></th>
+                <th>Produkti</th>
+                <th class="hide-on-mobile">Brendi</th>
+                <th class="hide-on-mobile">Kategoria</th>
                 <th>Çmimi</th>
-                <th>Veprimet</th>
+                <th style="text-align:right;">Veprimet</th>
             </tr>
         </thead>
-        <tbody>
+        <tbody id="deleted-tbody">
             {% for product in products %}
             <tr id="row-{{ product._id }}">
                 <td>
-                    {% if product.image_url %}
-                    <img src="{{ product.image_url }}" class="prod-thumb" alt="">
-                    {% else %}
-                    <div style="width:40px;height:40px;border-radius:6px;border:1px solid #eef0ed;background:#f8faf7;display:flex;align-items:center;justify-content:center;color:#d1d5d0;"><i class="fas fa-image"></i></div>
-                    {% endif %}
+                    <div class="prod-img-wrap">
+                        {% if product.image_url %}
+                        <img src="{{ product.image_url }}" alt="">
+                        {% else %}
+                        <span class="no-img"><i class="fas fa-image"></i></span>
+                        {% endif %}
+                    </div>
                 </td>
                 <td>
                     <span class="prod-name">{{ product.name }}</span>
-                    {% if product.size %}<br><span class="prod-brand">{{ product.size }}</span>{% endif %}
+                    {% if product.size %}<span class="prod-size">{{ product.size }}</span>{% endif %}
                 </td>
-                <td><span class="prod-brand">{{ product.brand or '—' }}</span></td>
-                <td><span class="prod-brand">{{ product.category or '—' }}</span></td>
-                <td>€{{ '%.2f'|format(product.price|float) }}</td>
+                <td class="hide-on-mobile">
+                    <span class="prod-brand-lbl">{{ product.brand or '—' }}</span>
+                </td>
+                <td class="hide-on-mobile">
+                    {% if product.category %}<span class="cat-badge">{{ product.category }}</span>{% else %}—{% endif %}
+                </td>
+                <td><strong>€{{ '%.2f'|format(product.price|float) }}</strong></td>
                 <td>
-                    <div class="del-actions">
+                    <div class="row-actions">
                         <button class="btn-restore" onclick="restoreProduct('{{ product._id }}')">
                             <i class="fas fa-undo-alt"></i> Rikthe
                         </button>
-                        <button class="btn-perm-del" onclick="permanentDelete('{{ product._id }}', '{{ product.name|e }}')">
-                            <i class="fas fa-times"></i> Fshi përfundimisht
+                        <button class="btn-perm-del" title="Fshi përfundimisht" onclick="permanentDelete('{{ product._id }}', '{{ product.name|e }}')">
+                            <i class="fas fa-trash-alt"></i>
                         </button>
                     </div>
                 </td>
@@ -93,81 +152,62 @@
         </tbody>
     </table>
     {% else %}
-    <div class="empty-del">
-        <i class="fas fa-check-circle" style="color:#4a7c59;"></i>
-        <p style="font-weight:600;color:#1a1f18;">Nuk ka produkte të fshira</p>
-        <p style="font-size:0.875rem;">Të gjitha produktet janë aktive.</p>
+    <div class="empty-state">
+        <div class="empty-icon-wrap"><i class="fas fa-check"></i></div>
+        <h3>Nuk ka produkte të fshira</h3>
+        <p>Të gjitha produktet janë aktive.</p>
     </div>
     {% endif %}
 </div>
 
 <script>
-const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+const CSRF = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
-async function restoreProduct(productId) {
-    const row = document.getElementById('row-' + productId);
+async function restoreProduct(id) {
     try {
-        const res = await fetch(`/admin/product/restore/${productId}`, {
-            method: 'POST',
-            headers: { 'X-CSRFToken': CSRF_TOKEN, 'Content-Type': 'application/json' }
+        const res = await fetch(`/admin/product/restore/${id}`, {
+            method: 'POST', headers: { 'X-CSRFToken': CSRF, 'Content-Type': 'application/json' }
         });
         const data = await res.json();
         if (data.success) {
-            row.classList.add('row-removing');
-            setTimeout(() => {
-                row.remove();
-                updateCount();
-                showNotif('Produkti u rikthye me sukses!', 'success');
-            }, 300);
-        } else {
-            showNotif('Gabim gjatë rikthimit.', 'error');
-        }
-    } catch(e) {
-        showNotif('Gabim gjatë rikthimit.', 'error');
-    }
+            animateOut(id);
+            if (window.showToast) showToast('Produkti u rikthye!', 'success');
+        } else { if (window.showToast) showToast('Gabim gjatë rikthimit.', 'error'); }
+    } catch { if (window.showToast) showToast('Gabim gjatë rikthimit.', 'error'); }
 }
 
-async function permanentDelete(productId, name) {
-    if (!confirm(`Jeni i sigurt? "${name}" do të fshihet përfundimisht dhe nuk mund të rikthehet.`)) return;
-    const row = document.getElementById('row-' + productId);
+async function permanentDelete(id, name) {
+    if (!confirm(`Jeni i sigurt?\n\n"${name}" do të fshihet përfundimisht dhe nuk mund të rikthehet.`)) return;
     try {
-        const res = await fetch(`/admin/product/delete_permanent/${productId}`, {
-            method: 'POST',
-            headers: { 'X-CSRFToken': CSRF_TOKEN, 'Content-Type': 'application/json' }
+        const res = await fetch(`/admin/product/delete_permanent/${id}`, {
+            method: 'POST', headers: { 'X-CSRFToken': CSRF, 'Content-Type': 'application/json' }
         });
         const data = await res.json();
         if (data.success) {
-            row.classList.add('row-removing');
-            setTimeout(() => {
-                row.remove();
-                updateCount();
-                showNotif('Produkti u fshi përfundimisht.', 'success');
-            }, 300);
-        } else {
-            showNotif('Gabim gjatë fshirjes.', 'error');
+            animateOut(id);
+            if (window.showToast) showToast('Produkti u fshi përfundimisht.', 'success');
+        } else { if (window.showToast) showToast('Gabim gjatë fshirjes.', 'error'); }
+    } catch { if (window.showToast) showToast('Gabim gjatë fshirjes.', 'error'); }
+}
+
+function animateOut(id) {
+    const row = document.getElementById('row-' + id);
+    if (!row) return;
+    row.classList.add('row-removing');
+    setTimeout(() => {
+        row.remove();
+        const remaining = document.querySelectorAll('#deleted-tbody tr').length;
+        const badge = document.getElementById('del-count');
+        if (badge) badge.textContent = `${remaining} produkte të fshira`;
+        if (remaining === 0) {
+            document.querySelector('.prod-table-card').innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon-wrap"><i class="fas fa-check"></i></div>
+                    <h3>Nuk ka produkte të fshira</h3>
+                    <p>Të gjitha produktet janë aktive.</p>
+                </div>`;
         }
-    } catch(e) {
-        showNotif('Gabim gjatë fshirjes.', 'error');
-    }
-}
-
-function updateCount() {
-    const rows = document.querySelectorAll('tbody tr');
-    const p = document.querySelector('.del-count');
-    if (p) p.textContent = `${rows.length} produkt${rows.length !== 1 ? 'e' : ''} të fshir${rows.length !== 1 ? 'a' : ''}`;
-    if (rows.length === 0) {
-        document.querySelector('.prod-table-card').innerHTML = `
-            <div class="empty-del">
-                <i class="fas fa-check-circle" style="color:#4a7c59;"></i>
-                <p style="font-weight:600;color:#1a1f18;">Nuk ka produkte të fshira</p>
-                <p style="font-size:0.875rem;">Të gjitha produktet janë aktive.</p>
-            </div>`;
-    }
-}
-
-function showNotif(msg, type) {
-    if (window.showToast) { window.showToast(msg, type); return; }
-    alert(msg);
+    }, 320);
 }
 </script>
 {% endblock %}
