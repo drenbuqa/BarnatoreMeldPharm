@@ -953,6 +953,38 @@ def delete_product_permanent(product_id):
     from bson import ObjectId
     mongo.db.products.delete_one({'_id': ObjectId(product_id), 'is_deleted': True})
     return jsonify({'success': True})
+
+
+@admin.route('/product/details/<product_id>')
+@login_required
+@admin_required
+def product_details_json(product_id):
+    if not _validate_object_id(product_id):
+        return jsonify({'error': 'invalid'}), 400
+    from bson import ObjectId
+    p = mongo.db.products.find_one({'_id': ObjectId(product_id)})
+    if not p:
+        return jsonify({'error': 'not found'}), 404
+    variants = p.get('variants', [])
+    return jsonify({
+        'id': str(p['_id']),
+        'name': p.get('name', ''),
+        'brand': p.get('brand', ''),
+        'category': p.get('category', ''),
+        'subcategory': p.get('subcategory', ''),
+        'price': p.get('price'),
+        'discount_price': p.get('discount_price'),
+        'size': p.get('size', ''),
+        'description': p.get('description', ''),
+        'image_url': p.get('image_url', ''),
+        'images': p.get('images', []),
+        'in_stock': p.get('in_stock', True),
+        'variants_count': len(variants),
+        'variants': [{'name': v.get('name',''), 'price': v.get('price'), 'images': v.get('images',[])} for v in variants],
+        'created_at': str(p.get('created_at', '')),
+    })
+
+
 @admin.route('/offers', methods=['GET'])
 @login_required
 @admin_required

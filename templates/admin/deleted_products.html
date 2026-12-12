@@ -14,35 +14,21 @@
 
 .pf-bar { background:var(--adm-card); border:1px solid var(--adm-border); border-radius:var(--adm-radius); padding:1rem 1.25rem; margin-bottom:1rem; }
 .pf-row { display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap; }
-.pf-search { position:relative; flex:1; min-width:200px; max-width:340px; }
+.pf-search { position:relative; flex:1; min-width:200px; max-width:380px; }
 .pf-search i { position:absolute; left:0.75rem; top:50%; transform:translateY(-50%); color:#9aa095; font-size:0.8rem; pointer-events:none; }
 .pf-search input {
     width:100%; height:38px; padding:0 0.75rem 0 2.2rem;
     border:1.5px solid var(--adm-border); border-radius:9px; font-size:0.84rem;
-    background:#fafafa; color:var(--adm-text); outline:none; box-sizing:border-box; font-family:inherit;
+    background:#fafafa; color:var(--adm-text); outline:none; box-sizing:border-box; font-family:inherit; transition:border-color 0.15s;
 }
 .pf-search input:focus { border-color:var(--adm-accent); background:#fff; }
 .pf-count-badge { font-size:0.78rem; color:var(--adm-muted); margin-left:auto; white-space:nowrap; }
-.btn-search {
-    height:38px; padding:0 1rem; border-radius:9px; border:none;
-    background:var(--adm-accent); color:#fff; font-size:0.83rem; font-weight:700;
-    cursor:pointer; display:inline-flex; align-items:center; gap:0.4rem; transition:all 0.15s; font-family:inherit;
-}
-.btn-search:hover { background:#3d4a3c; }
-.pf-chip {
-    display:inline-flex; align-items:center; gap:0.35rem;
-    height:38px; padding:0 0.85rem; border-radius:9px;
-    font-size:0.8rem; font-weight:700;
-    border:1.5px solid var(--adm-border); background:#fafafa; color:#6b7280;
-    cursor:pointer; transition:all 0.15s; text-decoration:none; box-sizing:border-box; font-family:inherit;
-}
-.pf-chip:hover { background:#fef2f2; border-color:#dc2626; color:#dc2626; }
 
 .prod-table-card { background:var(--adm-card); border:1px solid var(--adm-border); border-radius:var(--adm-radius); overflow:hidden; box-shadow:var(--adm-shadow); }
 .prod-table { width:100%; border-collapse:collapse; }
 .prod-table thead tr { border-bottom:2px solid var(--adm-border); background:#fafafa; }
 .prod-table thead th { padding:0.7rem 1rem; font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--adm-muted); text-align:left; }
-.prod-table tbody tr { border-bottom:1px solid #f3f4f2; transition:background 0.12s; }
+.prod-table tbody tr { border-bottom:1px solid #f3f4f2; transition:background 0.12s; cursor:pointer; }
 .prod-table tbody tr:last-child { border-bottom:none; }
 .prod-table tbody tr:hover td { background:#f8faf7; }
 .prod-table tbody tr td:first-child { border-left:3px solid transparent; transition:border-color 0.15s; }
@@ -73,6 +59,8 @@
 }
 .btn-perm-del:hover { background:#fef2f2; border-color:#dc2626; }
 
+.no-results-row td { text-align:center; padding:3rem 1rem; color:var(--adm-muted); font-size:0.875rem; }
+
 .empty-state { text-align:center; padding:4rem 1rem; }
 .empty-icon-wrap { width:60px; height:60px; border-radius:50%; background:#f0fdf4; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem; }
 .empty-icon-wrap i { font-size:1.4rem; color:#16a34a; }
@@ -81,25 +69,68 @@
 
 @keyframes rowFadeOut { to { opacity:0; transform:translateX(16px); } }
 .row-removing { animation:rowFadeOut 0.3s ease forwards; pointer-events:none; }
+
+/* ── Detail modal ── */
+.modal-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:9100;
+    display:flex; align-items:center; justify-content:center; padding:1rem;
+    opacity:0; pointer-events:none; transition:opacity 0.2s;
+}
+.modal-overlay.open { opacity:1; pointer-events:all; }
+.modal-box {
+    background:var(--adm-card); border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,0.2);
+    width:100%; max-width:560px; max-height:90vh; overflow:hidden;
+    display:flex; flex-direction:column;
+    transform:translateY(16px); transition:transform 0.2s;
+}
+.modal-overlay.open .modal-box { transform:translateY(0); }
+.modal-header {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:1.1rem 1.4rem; border-bottom:1px solid var(--adm-border);
+}
+.modal-header h3 { margin:0; font-size:1rem; font-weight:700; color:var(--adm-text); }
+.modal-close {
+    width:32px; height:32px; border-radius:8px; border:none; background:#f3f4f2;
+    color:var(--adm-muted); font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.15s;
+}
+.modal-close:hover { background:#fef2f2; color:#dc2626; }
+.modal-body { overflow-y:auto; padding:1.4rem; display:flex; flex-direction:column; gap:1.25rem; }
+.modal-product-header { display:flex; gap:1rem; align-items:flex-start; }
+.modal-img { width:80px; height:80px; border-radius:12px; object-fit:contain; background:#f5f7f4; border:1px solid var(--adm-border); flex-shrink:0; }
+.modal-img-placeholder { width:80px; height:80px; border-radius:12px; background:#f5f7f4; border:1px solid var(--adm-border); display:flex; align-items:center; justify-content:center; color:#d1d5d0; font-size:1.5rem; flex-shrink:0; }
+.modal-product-name { font-size:1.05rem; font-weight:800; color:var(--adm-text); margin:0 0 0.3rem; }
+.modal-product-brand { font-size:0.75rem; font-weight:700; color:var(--adm-muted); text-transform:uppercase; letter-spacing:0.05em; }
+.modal-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; }
+.modal-field { background:#f8faf7; border:1px solid var(--adm-border); border-radius:10px; padding:0.75rem 0.9rem; }
+.modal-field-label { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--adm-muted); margin-bottom:0.25rem; }
+.modal-field-value { font-size:0.875rem; font-weight:600; color:var(--adm-text); }
+.modal-desc { background:#f8faf7; border:1px solid var(--adm-border); border-radius:10px; padding:0.75rem 0.9rem; }
+.modal-desc-label { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--adm-muted); margin-bottom:0.4rem; }
+.modal-desc-text { font-size:0.84rem; color:var(--adm-text); line-height:1.55; white-space:pre-wrap; }
+.modal-images-row { display:flex; gap:0.5rem; flex-wrap:wrap; }
+.modal-thumb { width:52px; height:52px; border-radius:8px; object-fit:contain; background:#f5f7f4; border:1px solid var(--adm-border); }
+.modal-variants { display:flex; flex-direction:column; gap:0.5rem; }
+.modal-variant-row { background:#f8faf7; border:1px solid var(--adm-border); border-radius:9px; padding:0.6rem 0.9rem; display:flex; align-items:center; justify-content:space-between; }
+.modal-variant-name { font-size:0.84rem; font-weight:600; color:var(--adm-text); }
+.modal-variant-price { font-size:0.84rem; font-weight:700; color:var(--adm-accent); }
+.modal-footer { padding:1rem 1.4rem; border-top:1px solid var(--adm-border); display:flex; gap:0.75rem; justify-content:flex-end; }
+.modal-loading { text-align:center; padding:2.5rem; color:var(--adm-muted); }
+.modal-loading i { font-size:1.5rem; display:block; margin-bottom:0.5rem; animation:spin 1s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.stock-pill { display:inline-flex; align-items:center; gap:0.3rem; padding:0.2rem 0.6rem; border-radius:20px; font-size:0.72rem; font-weight:700; }
+.stock-pill.in { background:#dcfce7; color:#15803d; }
+.stock-pill.out { background:#fef2f2; color:#dc2626; }
 </style>
 
-<form method="GET" class="pf-bar">
+<div class="pf-bar">
     <div class="pf-row">
         <div class="pf-search">
             <i class="fas fa-search"></i>
-            <input type="text" name="q" value="{{ search_q }}" placeholder="Kërko në të fshira...">
+            <input type="text" id="live-search" placeholder="Kërko sipas emrit ose brendit..." oninput="filterRows(this.value)">
         </div>
-        <button type="submit" class="btn-search"><i class="fas fa-search"></i> Kërko</button>
-        {% if search_q %}
-        <a href="{{ url_for('admin.deleted_products') }}" class="pf-chip">
-            <i class="fas fa-times"></i> Pastro
-        </a>
-        {% endif %}
-        <span class="pf-count-badge" id="del-count">
-            {{ products|length }} produkte të fshira
-        </span>
+        <span class="pf-count-badge" id="del-count">{{ products|length }} produkte të fshira</span>
     </div>
-</form>
+</div>
 
 <div class="prod-table-card">
     {% if products %}
@@ -116,7 +147,9 @@
         </thead>
         <tbody id="deleted-tbody">
             {% for product in products %}
-            <tr id="row-{{ product._id }}">
+            <tr id="row-{{ product._id }}"
+                data-search="{{ (product.name ~ ' ' ~ (product.brand or '') ~ ' ' ~ (product.category or ''))|lower }}"
+                onclick="openDetails('{{ product._id }}')">
                 <td>
                     <div class="prod-img-wrap">
                         {% if product.image_url %}
@@ -138,7 +171,7 @@
                 </td>
                 <td><strong>€{{ '%.2f'|format(product.price|float) }}</strong></td>
                 <td>
-                    <div class="row-actions">
+                    <div class="row-actions" onclick="event.stopPropagation()">
                         <button class="btn-restore" onclick="restoreProduct('{{ product._id }}')">
                             <i class="fas fa-undo-alt"></i> Rikthe
                         </button>
@@ -149,6 +182,9 @@
                 </td>
             </tr>
             {% endfor %}
+            <tr id="no-results-row" class="no-results-row" style="display:none;">
+                <td colspan="6"><i class="fas fa-search" style="margin-right:0.4rem;"></i>Nuk u gjet asnjë produkt.</td>
+            </tr>
         </tbody>
     </table>
     {% else %}
@@ -160,13 +196,175 @@
     {% endif %}
 </div>
 
+<!-- Detail modal -->
+<div class="modal-overlay" id="detailModal" onclick="closeModalOnBg(event)">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="modal-title">Detajet e Produktit</h3>
+            <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" id="modal-body">
+            <div class="modal-loading"><i class="fas fa-circle-notch"></i>Duke ngarkuar...</div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-perm-del" style="width:auto;padding:0 1rem;height:36px;" id="modal-del-btn">
+                <i class="fas fa-trash-alt"></i> Fshi përfundimisht
+            </button>
+            <button class="btn-restore" style="height:36px;padding:0 1.1rem;" id="modal-restore-btn">
+                <i class="fas fa-undo-alt"></i> Rikthe Produktin
+            </button>
+        </div>
+    </div>
+</div>
+
 <script>
 const CSRF = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+let currentProductId = null;
+const totalProducts = {{ products|length }};
 
+/* ── Live search ── */
+function filterRows(q) {
+    q = q.toLowerCase().trim();
+    const rows = document.querySelectorAll('#deleted-tbody tr[data-search]');
+    let visible = 0;
+    rows.forEach(row => {
+        const match = !q || row.dataset.search.includes(q);
+        row.style.display = match ? '' : 'none';
+        if (match) visible++;
+    });
+    const noRes = document.getElementById('no-results-row');
+    if (noRes) noRes.style.display = visible === 0 ? '' : 'none';
+    const badge = document.getElementById('del-count');
+    if (badge) badge.textContent = q ? `${visible} / ${totalProducts} produkte të fshira` : `${totalProducts} produkte të fshira`;
+}
+
+/* ── Detail modal ── */
+async function openDetails(id) {
+    currentProductId = id;
+    const modal = document.getElementById('detailModal');
+    document.getElementById('modal-body').innerHTML = '<div class="modal-loading"><i class="fas fa-circle-notch"></i>Duke ngarkuar...</div>';
+    document.getElementById('modal-title').textContent = 'Detajet e Produktit';
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    document.getElementById('modal-restore-btn').onclick = () => { closeModal(); restoreProduct(id); };
+    document.getElementById('modal-del-btn').onclick = () => { closeModal(); permanentDelete(id, currentName); };
+
+    try {
+        const res = await fetch(`/admin/product/details/${id}`);
+        const p = await res.json();
+        currentName = p.name;
+        document.getElementById('modal-title').textContent = p.name;
+        renderModal(p);
+    } catch {
+        document.getElementById('modal-body').innerHTML = '<p style="color:#dc2626;text-align:center;padding:2rem;">Gabim gjatë ngarkimit.</p>';
+    }
+}
+
+let currentName = '';
+
+function renderModal(p) {
+    const price = p.discount_price
+        ? `<span style="text-decoration:line-through;color:#9aa095;font-size:0.85rem;">€${parseFloat(p.price).toFixed(2)}</span>
+           <span style="color:var(--adm-accent);font-weight:800;font-size:1.05rem;margin-left:0.4rem;">€${parseFloat(p.discount_price).toFixed(2)}</span>`
+        : `<span style="font-weight:800;font-size:1.05rem;">€${parseFloat(p.price||0).toFixed(2)}</span>`;
+
+    const imgHtml = p.image_url
+        ? `<img src="${p.image_url}" class="modal-img" alt="">`
+        : `<div class="modal-img-placeholder"><i class="fas fa-image"></i></div>`;
+
+    const stockHtml = p.in_stock
+        ? `<span class="stock-pill in"><i class="fas fa-check-circle"></i> Në stok</span>`
+        : `<span class="stock-pill out"><i class="fas fa-times-circle"></i> Pa stok</span>`;
+
+    let extraImages = '';
+    const imgs = (p.images || []).filter(u => u && u !== p.image_url).slice(0, 8);
+    if (imgs.length > 0) {
+        extraImages = `<div>
+            <div class="modal-field-label" style="margin-bottom:0.5rem;">Imazhe të tjera</div>
+            <div class="modal-images-row">${imgs.map(u => `<img src="${u}" class="modal-thumb" alt="">`).join('')}</div>
+        </div>`;
+    }
+
+    let variantsHtml = '';
+    if (p.variants && p.variants.length > 0) {
+        variantsHtml = `<div>
+            <div class="modal-field-label" style="margin-bottom:0.5rem;">Variantet (${p.variants.length})</div>
+            <div class="modal-variants">
+                ${p.variants.map(v => `
+                    <div class="modal-variant-row">
+                        <span class="modal-variant-name">${v.name || '—'}</span>
+                        ${v.price ? `<span class="modal-variant-price">€${parseFloat(v.price).toFixed(2)}</span>` : ''}
+                    </div>`).join('')}
+            </div>
+        </div>`;
+    }
+
+    let descHtml = '';
+    if (p.description && p.description.trim()) {
+        descHtml = `<div class="modal-desc">
+            <div class="modal-desc-label">Përshkrimi</div>
+            <div class="modal-desc-text">${escHtml(p.description)}</div>
+        </div>`;
+    }
+
+    document.getElementById('modal-body').innerHTML = `
+        <div class="modal-product-header">
+            ${imgHtml}
+            <div>
+                <p class="modal-product-name">${escHtml(p.name)}</p>
+                <span class="modal-product-brand">${escHtml(p.brand || '')}</span>
+                <div style="margin-top:0.5rem;">${price}</div>
+                <div style="margin-top:0.4rem;">${stockHtml}</div>
+            </div>
+        </div>
+        <div class="modal-grid">
+            <div class="modal-field">
+                <div class="modal-field-label">Kategoria</div>
+                <div class="modal-field-value">${escHtml(p.category || '—')}</div>
+            </div>
+            <div class="modal-field">
+                <div class="modal-field-label">Nënkategoria</div>
+                <div class="modal-field-value">${escHtml(p.subcategory || '—')}</div>
+            </div>
+            ${p.size ? `<div class="modal-field">
+                <div class="modal-field-label">Madhësia</div>
+                <div class="modal-field-value">${escHtml(p.size)}</div>
+            </div>` : ''}
+            ${p.variants_count > 0 ? `<div class="modal-field">
+                <div class="modal-field-label">Variante</div>
+                <div class="modal-field-value">${p.variants_count}</div>
+            </div>` : ''}
+        </div>
+        ${extraImages}
+        ${variantsHtml}
+        ${descHtml}
+    `;
+
+    document.getElementById('modal-del-btn').onclick = () => { closeModal(); permanentDelete(p.id, p.name); };
+    document.getElementById('modal-restore-btn').onclick = () => { closeModal(); restoreProduct(p.id); };
+}
+
+function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function closeModal() {
+    document.getElementById('detailModal').classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+function closeModalOnBg(e) {
+    if (e.target === document.getElementById('detailModal')) closeModal();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ── Actions ── */
 async function restoreProduct(id) {
     try {
         const res = await fetch(`/admin/product/restore/${id}`, {
-            method: 'POST', headers: { 'X-CSRFToken': CSRF, 'Content-Type': 'application/json' }
+            method:'POST', headers:{'X-CSRFToken':CSRF,'Content-Type':'application/json'}
         });
         const data = await res.json();
         if (data.success) {
@@ -177,10 +375,11 @@ async function restoreProduct(id) {
 }
 
 async function permanentDelete(id, name) {
+    name = name || 'ky produkt';
     if (!confirm(`Jeni i sigurt?\n\n"${name}" do të fshihet përfundimisht dhe nuk mund të rikthehet.`)) return;
     try {
         const res = await fetch(`/admin/product/delete_permanent/${id}`, {
-            method: 'POST', headers: { 'X-CSRFToken': CSRF, 'Content-Type': 'application/json' }
+            method:'POST', headers:{'X-CSRFToken':CSRF,'Content-Type':'application/json'}
         });
         const data = await res.json();
         if (data.success) {
@@ -196,7 +395,7 @@ function animateOut(id) {
     row.classList.add('row-removing');
     setTimeout(() => {
         row.remove();
-        const remaining = document.querySelectorAll('#deleted-tbody tr').length;
+        const remaining = document.querySelectorAll('#deleted-tbody tr[data-search]').length;
         const badge = document.getElementById('del-count');
         if (badge) badge.textContent = `${remaining} produkte të fshira`;
         if (remaining === 0) {
