@@ -1,0 +1,173 @@
+{% extends "admin/base.html" %}
+{% block title %}Produktet e Fshira — Meld Pharm Admin{% endblock %}
+{% block page_title %}Produktet e Fshira{% endblock %}
+
+{% block content %}
+<style>
+.del-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.25rem; flex-wrap:wrap; gap:0.75rem; }
+.del-header h2 { font-size:1.1rem; font-weight:700; color:#1a1f18; margin:0; }
+.del-back { display:inline-flex; align-items:center; gap:0.4rem; color:#4a7c59; font-size:0.875rem; font-weight:600; text-decoration:none; }
+.del-back:hover { text-decoration:underline; }
+.del-search { display:flex; gap:0.5rem; }
+.del-search input { border:1.5px solid #d8ddd5; border-radius:8px; padding:0.5rem 0.9rem; font-size:0.875rem; outline:none; min-width:220px; }
+.del-search input:focus { border-color:#4a7c59; }
+.del-search button { background:#4a7c59; color:#fff; border:none; border-radius:8px; padding:0.5rem 1rem; font-size:0.875rem; font-weight:600; cursor:pointer; }
+.del-count { font-size:0.8rem; color:#8a9186; margin-bottom:1rem; }
+.prod-table-card { background:#fff; border:1px solid #eef0ed; border-radius:14px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.04); }
+.prod-table { width:100%; border-collapse:collapse; }
+.prod-table thead tr { border-bottom:2px solid #eef0ed; background:#fafafa; }
+.prod-table thead th { padding:0.7rem 1rem; font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#8a9186; text-align:left; }
+.prod-table tbody tr { border-bottom:1px solid #f3f4f2; }
+.prod-table tbody tr:last-child { border-bottom:none; }
+.prod-table tbody td { padding:0.7rem 1rem; vertical-align:middle; font-size:0.875rem; }
+.prod-thumb { width:40px; height:40px; object-fit:contain; border-radius:6px; border:1px solid #eef0ed; }
+.prod-name { font-weight:600; color:#1a1f18; }
+.prod-brand { font-size:0.78rem; color:#8a9186; }
+.del-actions { display:flex; gap:0.5rem; align-items:center; }
+.btn-restore { background:#4a7c59; color:#fff; border:none; border-radius:7px; padding:0.4rem 0.9rem; font-size:0.8rem; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:0.35rem; transition:background 0.15s; }
+.btn-restore:hover { background:#3a6147; }
+.btn-perm-del { background:#fff; color:#dc2626; border:1.5px solid #fecaca; border-radius:7px; padding:0.4rem 0.9rem; font-size:0.8rem; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:0.35rem; transition:all 0.15s; }
+.btn-perm-del:hover { background:#fef2f2; border-color:#dc2626; }
+.empty-del { text-align:center; padding:3rem 1rem; color:#8a9186; }
+.empty-del i { font-size:2.5rem; margin-bottom:0.75rem; color:#d1d5d0; display:block; }
+.row-removing { opacity:0; transition:opacity 0.3s; }
+</style>
+
+<div class="del-header">
+    <div style="display:flex;align-items:center;gap:1rem;">
+        <a href="{{ url_for('admin.products_page') }}" class="del-back">
+            <i class="fas fa-arrow-left"></i> Kthehu te Produktet
+        </a>
+        <h2><i class="fas fa-trash-alt" style="color:#dc2626;margin-right:0.4rem;"></i>Produktet e Fshira</h2>
+    </div>
+    <form class="del-search" method="GET">
+        <input type="text" name="q" value="{{ search_q }}" placeholder="Kërko në të fshira...">
+        <button type="submit"><i class="fas fa-search"></i> Kërko</button>
+    </form>
+</div>
+
+<p class="del-count">{{ products|length }} produkt{{ 'e' if products|length != 1 else '' }} të fshir{{ 'a' if products|length != 1 else '' }}</p>
+
+<div class="prod-table-card">
+    {% if products %}
+    <table class="prod-table">
+        <thead>
+            <tr>
+                <th style="width:50px;"></th>
+                <th>Emri</th>
+                <th>Brendi</th>
+                <th>Kategoria</th>
+                <th>Çmimi</th>
+                <th>Veprimet</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            <tr id="row-{{ product._id }}">
+                <td>
+                    {% if product.image_url %}
+                    <img src="{{ product.image_url }}" class="prod-thumb" alt="">
+                    {% else %}
+                    <div style="width:40px;height:40px;border-radius:6px;border:1px solid #eef0ed;background:#f8faf7;display:flex;align-items:center;justify-content:center;color:#d1d5d0;"><i class="fas fa-image"></i></div>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="prod-name">{{ product.name }}</span>
+                    {% if product.size %}<br><span class="prod-brand">{{ product.size }}</span>{% endif %}
+                </td>
+                <td><span class="prod-brand">{{ product.brand or '—' }}</span></td>
+                <td><span class="prod-brand">{{ product.category or '—' }}</span></td>
+                <td>€{{ '%.2f'|format(product.price|float) }}</td>
+                <td>
+                    <div class="del-actions">
+                        <button class="btn-restore" onclick="restoreProduct('{{ product._id }}')">
+                            <i class="fas fa-undo-alt"></i> Rikthe
+                        </button>
+                        <button class="btn-perm-del" onclick="permanentDelete('{{ product._id }}', '{{ product.name|e }}')">
+                            <i class="fas fa-times"></i> Fshi përfundimisht
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-del">
+        <i class="fas fa-check-circle" style="color:#4a7c59;"></i>
+        <p style="font-weight:600;color:#1a1f18;">Nuk ka produkte të fshira</p>
+        <p style="font-size:0.875rem;">Të gjitha produktet janë aktive.</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+async function restoreProduct(productId) {
+    const row = document.getElementById('row-' + productId);
+    try {
+        const res = await fetch(`/admin/product/restore/${productId}`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': CSRF_TOKEN, 'Content-Type': 'application/json' }
+        });
+        const data = await res.json();
+        if (data.success) {
+            row.classList.add('row-removing');
+            setTimeout(() => {
+                row.remove();
+                updateCount();
+                showNotif('Produkti u rikthye me sukses!', 'success');
+            }, 300);
+        } else {
+            showNotif('Gabim gjatë rikthimit.', 'error');
+        }
+    } catch(e) {
+        showNotif('Gabim gjatë rikthimit.', 'error');
+    }
+}
+
+async function permanentDelete(productId, name) {
+    if (!confirm(`Jeni i sigurt? "${name}" do të fshihet përfundimisht dhe nuk mund të rikthehet.`)) return;
+    const row = document.getElementById('row-' + productId);
+    try {
+        const res = await fetch(`/admin/product/delete_permanent/${productId}`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': CSRF_TOKEN, 'Content-Type': 'application/json' }
+        });
+        const data = await res.json();
+        if (data.success) {
+            row.classList.add('row-removing');
+            setTimeout(() => {
+                row.remove();
+                updateCount();
+                showNotif('Produkti u fshi përfundimisht.', 'success');
+            }, 300);
+        } else {
+            showNotif('Gabim gjatë fshirjes.', 'error');
+        }
+    } catch(e) {
+        showNotif('Gabim gjatë fshirjes.', 'error');
+    }
+}
+
+function updateCount() {
+    const rows = document.querySelectorAll('tbody tr');
+    const p = document.querySelector('.del-count');
+    if (p) p.textContent = `${rows.length} produkt${rows.length !== 1 ? 'e' : ''} të fshir${rows.length !== 1 ? 'a' : ''}`;
+    if (rows.length === 0) {
+        document.querySelector('.prod-table-card').innerHTML = `
+            <div class="empty-del">
+                <i class="fas fa-check-circle" style="color:#4a7c59;"></i>
+                <p style="font-weight:600;color:#1a1f18;">Nuk ka produkte të fshira</p>
+                <p style="font-size:0.875rem;">Të gjitha produktet janë aktive.</p>
+            </div>`;
+    }
+}
+
+function showNotif(msg, type) {
+    if (window.showToast) { window.showToast(msg, type); return; }
+    alert(msg);
+}
+</script>
+{% endblock %}

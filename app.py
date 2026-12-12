@@ -311,6 +311,7 @@ app.register_blueprint(feed_bp)
 # carry a valid CSRF token from a previous GET.
 csrf.exempt(app.view_functions['auth.login'])
 csrf.exempt(app.view_functions['auth.register'])
+csrf.exempt(app.view_functions['main.toggle_favorite'])
 
 # Error Handlers
 @app.errorhandler(404)

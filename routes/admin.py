@@ -905,7 +905,54 @@ def delete_product(product_id):
         return redirect(url_for('admin.dashboard'))
     Product.delete(product_id)
     flash('Produkti u fshi.', 'success')
-    return redirect(url_for('admin.dashboard'))
+    next_url = request.form.get('next') or request.referrer
+    if next_url and next_url.startswith('/'):
+        return redirect(next_url)
+    return redirect(url_for('admin.products_page'))
+
+
+@admin.route('/products/deleted')
+@login_required
+@admin_required
+def deleted_products():
+    search_q = request.args.get('q', '').strip()
+    query = {'is_deleted': True}
+    if search_q:
+        import re as _re
+        query['$or'] = [
+            {'name': {'$regex': _re.escape(search_q), '$options': 'i'}},
+            {'brand': {'$regex': _re.escape(search_q), '$options': 'i'}},
+        ]
+    products = list(mongo.db.products.find(query, {
+        'name': 1, 'brand': 1, 'category': 1, 'price': 1,
+        'image_url': 1, 'size': 1, 'is_deleted': 1,
+    }).sort('_id', -1).limit(200))
+    return render_template('admin/deleted_products.html', products=products, search_q=search_q)
+
+
+@admin.route('/product/restore/<product_id>', methods=['POST'])
+@login_required
+@admin_required
+def restore_product(product_id):
+    if not _validate_object_id(product_id):
+        return jsonify({'success': False, 'error': 'ID invalid'}), 400
+    from bson import ObjectId
+    mongo.db.products.update_one(
+        {'_id': ObjectId(product_id)},
+        {'$unset': {'is_deleted': ''}}
+    )
+    return jsonify({'success': True})
+
+
+@admin.route('/product/delete_permanent/<product_id>', methods=['POST'])
+@login_required
+@admin_required
+def delete_product_permanent(product_id):
+    if not _validate_object_id(product_id):
+        return jsonify({'success': False, 'error': 'ID invalid'}), 400
+    from bson import ObjectId
+    mongo.db.products.delete_one({'_id': ObjectId(product_id), 'is_deleted': True})
+    return jsonify({'success': True})
 @admin.route('/offers', methods=['GET'])
 @login_required
 @admin_required
