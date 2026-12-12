@@ -1706,7 +1706,10 @@
         }
         // Reset carousel position
         const cc = document.querySelector('.carousel-container');
-        if (cc) cc.dataset.index = '0';
+        if (cc) {
+            if (typeof goToSlide === 'function') goToSlide(cc, 0);
+            else { cc.dataset.index = '0'; const tr = cc.querySelector('.carousel-track'); if (tr) tr.style.transform = 'translateX(0)'; }
+        }
     }
 
     function updateURL() {
