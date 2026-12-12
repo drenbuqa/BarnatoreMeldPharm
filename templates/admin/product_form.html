@@ -244,7 +244,7 @@
                             <label for="image_url">Imazhi Kryesor (URL)</label>
                             <div style="display:flex;gap:0.5rem;align-items:center;">
                                 <input type="url" id="image_url" name="image_url" class="form-control premium-input"
-                                    value="{{ product.image_url if product else '' }}" required
+                                    value="{{ product.image_url if product else '' }}"
                                     placeholder="https://example.com/image.jpg" style="flex:1;">
                                 <button type="button" class="btn-r2-upload" onclick="r2PickFile('image_url','product')" title="Ngarko nga kompjuteri">
                                     <i class="fas fa-upload"></i> Ngarko
@@ -1568,6 +1568,19 @@ function optGroupsFromVariants(variants) {
 
 const _pf = document.querySelector('form.premium-product-form');
 _pf.addEventListener('submit', syncHidden);
+
+// Main image required only when product has no variants
+_pf.addEventListener('submit', function(e) {
+    const imgUrl = (document.getElementById('image_url').value || '').trim();
+    const hasVariants = optionGroups.some(g => g.values && g.values.length > 0);
+    if (!imgUrl && !hasVariants) {
+        e.preventDefault();
+        const inp = document.getElementById('image_url');
+        inp.setCustomValidity('Imazhi kryesor është i detyrueshëm kur produkti nuk ka variante.');
+        inp.reportValidity();
+        inp.setCustomValidity('');
+    }
+}, true);
 
 // Show import-loading indicator when the form is submitted with a new (non-R2) image URL
 _pf.addEventListener('submit', function() {
