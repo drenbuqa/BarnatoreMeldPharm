@@ -47,6 +47,46 @@
 {% block content %}
 
 <style>
+/* Phase 4A additions — deliberately scoped to the product detail page. */
+.pd-product-type{margin:.25rem 0 .65rem;color:#64748b;font-size:.98rem;line-height:1.45;font-weight:500}
+.pd-characteristic-badges{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 .85rem}
+.pd-characteristic-badges span{display:inline-flex;align-items:center;max-width:100%;padding:.38rem .72rem;border-radius:10px;background:#edf2e9;color:#3f513d;font-size:.82rem;font-weight:650;line-height:1.25}
+.pd-info-sections{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:1.35rem;align-items:start;margin-top:2rem}
+.pd-info-left,.pd-info-right{display:grid;gap:.8rem;min-width:0}
+.pd-disclosure{background:#fff;border:1px solid #e8ece7;border-radius:16px;overflow:hidden;box-shadow:0 2px 6px rgba(43,43,43,.035)}
+.pd-disclosure-heading{width:100%;border:0;background:#fff;color:#202720;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 1.25rem;font:inherit;font-size:1rem;font-weight:750;text-align:left;cursor:pointer}
+.pd-disclosure-heading>span{display:flex;align-items:center;gap:.72rem;min-width:0}
+.pd-disclosure-heading>span>i{width:20px;text-align:center;color:var(--primary,#4f5d4e)}
+.pd-disclosure-heading:focus-visible{outline:3px solid rgba(79,93,78,.28);outline-offset:-3px}
+.pd-chevron{color:#718096;font-size:.78rem;transition:transform 200ms ease}
+.pd-disclosure.is-open .pd-chevron{transform:rotate(180deg)}
+.pd-disclosure-body{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows 200ms ease,opacity 160ms ease}
+.pd-disclosure-body>*{overflow:hidden;min-height:0}
+.pd-disclosure.is-open .pd-disclosure-body{grid-template-rows:1fr;opacity:1}
+.pd-disclosure-content{padding:0 1.25rem 1.25rem;color:#526052;font-size:.94rem;line-height:1.75;overflow-wrap:anywhere}
+.pd-inci{white-space:normal;word-break:break-word}
+.pd-characteristics-list{margin:0;padding:0 1.25rem 1rem}
+.pd-characteristics-list>div{display:grid;grid-template-columns:minmax(115px,.9fr) minmax(0,1.2fr);gap:1rem;padding:.68rem 0;border-top:1px solid #edf0ec}
+.pd-characteristics-list dt{color:#727c72;font-weight:500;overflow-wrap:anywhere}
+.pd-characteristics-list dd{margin:0;color:#253025;font-weight:700;overflow-wrap:anywhere}
+.pd-safety-warning{display:flex;gap:.8rem;margin:1rem 0;padding:1rem 1.15rem;border-radius:14px;background:#fff8e8;border:1px solid #f1dfae;color:#574719;line-height:1.55}
+.pd-safety-warning>i{margin-top:.2rem;color:#a47719}.pd-safety-warning strong{display:block;margin-bottom:.2rem}
+.pd-unit-price{color:#738073;font-size:.82rem;font-weight:550;margin:0 0 .8rem}
+.pinfo-accordion-mobile,.pinfo-accordion-desktop{display:none!important}
+@media(max-width:768px){
+  .pd-product-type{font-size:.9rem;margin-bottom:.55rem}
+  .pd-characteristic-badges{gap:.35rem;margin-bottom:.7rem}
+  .pd-characteristic-badges span{font-size:.76rem;padding:.34rem .58rem}
+  .pd-characteristic-badges span:nth-child(n+3){display:none}
+  .pd-info-sections{display:flex;flex-direction:column;gap:.7rem;margin:1rem .75rem 1.4rem}
+  .pd-info-left,.pd-info-right{display:contents}
+  .pd-info-right{order:-1}
+  .pd-disclosure[data-section="characteristics"]{order:-2}
+  .pd-disclosure-heading{padding:1rem;font-size:.94rem}
+  .pd-disclosure-content,.pd-characteristics-list{padding-left:1rem;padding-right:1rem}
+  .pd-characteristics-list>div{grid-template-columns:minmax(105px,.9fr) minmax(0,1.15fr);gap:.65rem;font-size:.86rem}
+}
+@media(prefers-reduced-motion:reduce){.pd-disclosure-body,.pd-chevron{transition:none!important}}
 /* ══════════════════════════════════════════════════════
    Mobile Product Detail Redesign
    ══════════════════════════════════════════════════════ */
@@ -442,9 +482,12 @@
   .pinfo-brand           { order: 2; }
   .pinfo-labels-row      { order: 3; }    /* chips: below brand, above title */
   .pinfo-title           { order: 4; }
+  .pd-product-type       { order: 4; }
+  .pd-characteristic-badges { order: 4; }
   #product-variants-ui   { order: 5; }
   .pinfo-size            { order: 5; }
   .pinfo-price-row       { order: 6; }    /* border-top = visual separator */
+  .pd-unit-price         { order: 6; }
   #pd-inline-actions     { order: 7; }    /* inline buy buttons below price */
   .pinfo-trust-signals   { order: 8; }
   .pinfo-mobile-social   { order: 9; }    /* border-top = visual separator */
@@ -1041,7 +1084,7 @@
                 <div class="pinfo-labels-row">
                     {# Product-type labels first #}
                     {% if product.labels and 'new_arrival' in product.labels %}
-                    <span class="pinfo-badge pinfo-badge--sage">I ri</span>
+                    <span class="pinfo-badge pinfo-badge--sage">Risi</span>
                     {% endif %}
                     {% if product.labels and 'set' in product.labels %}
                     <span class="pinfo-badge pinfo-badge--sage">Set / Paketë</span>
@@ -1079,6 +1122,15 @@
 
                 <!-- ④ Title -->
                 <h1 class="pinfo-title product-title-detail">{{ product.name }}</h1>
+
+                {% if product.product_type and product.product_type|lower not in product.name|lower %}
+                <p class="pd-product-type">{{ product.product_type }}</p>
+                {% endif %}
+                {% if characteristic_badges %}
+                <div class="pd-characteristic-badges" aria-label="Karakteristikat kryesore">
+                    {% for badge in characteristic_badges %}<span>{{ badge }}</span>{% endfor %}
+                </div>
+                {% endif %}
 
                 <!-- ⑥ Size / Variants -->
                 {% if product.variants and product.variants|length > 0 %}
@@ -1136,6 +1188,7 @@
                     <span class="price main-price pinfo-price-main">€{{ "%.2f"|format(product.display_price) }}</span>
                     {% endif %}
                 </div>
+                <div class="pd-unit-price" id="pd-unit-price" data-base-size="{{ product.size or '' }}" aria-live="polite"></div>
 
                 <!-- ⑧b Inline action buttons — mobile only, below price -->
                 <div id="pd-inline-actions" class="pd-inline-actions">
@@ -1286,7 +1339,68 @@
         </div><!-- /product-info-column -->
     </div><!-- /product-detail-grid -->
 
-    <!-- Desktop-only: accordion below the grid, spanning full width -->
+    <!-- Phase 4A unified information sections (shared across all breakpoints). -->
+    {% set _has_description = (product.description and product.description|striptags|trim) or variant_content_fields.description %}
+    {% set _has_usage = (product.how_to_use and product.how_to_use|striptags|trim) or variant_content_fields.how_to_use %}
+    {% set _has_key_ingredients = (product.key_ingredients and product.key_ingredients|striptags|trim) or variant_content_fields.key_ingredients %}
+    {% set _has_full_ingredients = (product.full_ingredients and product.full_ingredients|striptags|trim) or variant_content_fields.full_ingredients %}
+    {% if public_characteristics or _has_description or _has_usage or _has_key_ingredients or _has_full_ingredients %}
+    <div class="pd-info-sections">
+      <div class="pd-info-left">
+        {% if _has_description %}
+        <section class="pd-disclosure is-open" data-section="description" data-content-field="description" data-variant-content="{{ 'true' if variant_content_fields.description else 'false' }}">
+          <button type="button" class="pd-disclosure-heading" aria-expanded="true" aria-controls="pd-description">
+            <span><i class="fas fa-align-left"></i> Përshkrimi i produktit</span><i class="fas fa-chevron-down pd-chevron"></i>
+          </button>
+          <div class="pd-disclosure-body" id="pd-description"><div class="pd-disclosure-content ql-content">{{ ('' if variant_content_fields.description else product.description)|safe }}</div></div>
+        </section>
+        {% endif %}
+        {% if _has_usage %}
+        <section class="pd-disclosure" data-section="usage" data-content-field="how_to_use" data-variant-content="{{ 'true' if variant_content_fields.how_to_use else 'false' }}">
+          <button type="button" class="pd-disclosure-heading" aria-expanded="false" aria-controls="pd-usage">
+            <span><i class="fas fa-hand-sparkles"></i> Përdorimi</span><i class="fas fa-chevron-down pd-chevron"></i>
+          </button>
+          <div class="pd-disclosure-body" id="pd-usage" hidden><div class="pd-disclosure-content ql-content">{{ ('' if variant_content_fields.how_to_use else product.how_to_use)|safe }}</div></div>
+        </section>
+        {% endif %}
+        {% if _has_key_ingredients %}
+        <section class="pd-disclosure" data-section="key-ingredients" data-content-field="key_ingredients" data-variant-content="{{ 'true' if variant_content_fields.key_ingredients else 'false' }}">
+          <button type="button" class="pd-disclosure-heading" aria-expanded="false" aria-controls="pd-key-ingredients">
+            <span><i class="fas fa-vial"></i> Përbërësit kryesorë</span><i class="fas fa-chevron-down pd-chevron"></i>
+          </button>
+          <div class="pd-disclosure-body" id="pd-key-ingredients" hidden><div class="pd-disclosure-content ql-content">{{ ('' if variant_content_fields.key_ingredients else product.key_ingredients)|safe }}</div></div>
+        </section>
+        {% endif %}
+        {% if _has_full_ingredients %}
+        <section class="pd-disclosure" data-section="full-ingredients" data-content-field="full_ingredients" data-variant-content="{{ 'true' if variant_content_fields.full_ingredients else 'false' }}">
+          <button type="button" class="pd-disclosure-heading" aria-expanded="false" aria-controls="pd-full-ingredients">
+            <span><i class="fas fa-flask"></i> Lista e plotë e përbërësve</span><i class="fas fa-chevron-down pd-chevron"></i>
+          </button>
+          <div class="pd-disclosure-body" id="pd-full-ingredients" hidden><div class="pd-disclosure-content pd-inci">{{ ('' if variant_content_fields.full_ingredients else product.full_ingredients)|safe }}</div></div>
+        </section>
+        {% endif %}
+      </div>
+      {% if public_characteristics %}
+      <div class="pd-info-right">
+        <section class="pd-disclosure is-open" data-section="characteristics">
+          <button type="button" class="pd-disclosure-heading" aria-expanded="true" aria-controls="pd-characteristics">
+            <span><i class="fas fa-layer-group"></i> Karakteristikat</span><i class="fas fa-chevron-down pd-chevron"></i>
+          </button>
+          <div class="pd-disclosure-body" id="pd-characteristics">
+            <dl class="pd-characteristics-list">
+              {% for row in public_characteristics %}<div data-characteristic="{{ row.key }}"><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>{% endfor %}
+            </dl>
+          </div>
+        </section>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% if product.safety_warnings or product.warnings %}
+    <aside class="pd-safety-warning"><i class="fas fa-triangle-exclamation"></i><div><strong>Paralajmërime të rëndësishme</strong>{{ (product.safety_warnings or product.warnings)|safe }}</div></aside>
+    {% endif %}
+
+    <!-- Legacy accordion retained for compatibility but superseded by Phase 4A. -->
     <div class="pinfo-accordion-desktop" style="margin-top:2rem;">
         <!-- Description -->
         <div class="accordion-item" style="background:white;border-radius:16px;margin-bottom:1rem;border:1px solid #f1f5f9;box-shadow:0 2px 4px rgba(0,0,0,.02);overflow:hidden;">
@@ -1659,11 +1773,16 @@
         }
         updatePriceDisplay(price, discount);
         if (window._spbSyncPrice) window._spbSyncPrice(price, discount);
+        if (window.syncPhase4ProductInfo) window.syncPhase4ProductInfo(v, price, discount);
 
         // Gallery swap
         const imgs = v ? ((v.images && v.images.length) ? v.images : (v.image_url ? [v.image_url] : [])) : [];
         if (imgs.length > 0) updateGallery(imgs);
         else if (ORIG_GALLERY.length > 0) updateGallery(ORIG_GALLERY);
+        // Sync sticky bar thumbnail and variant label
+        const spbImg = imgs.length > 0 ? imgs[0] : (ORIG_GALLERY.length > 0 ? ORIG_GALLERY[0] : null);
+        if (window._spbSyncImage) window._spbSyncImage(spbImg);
+        if (window._spbSyncVariantName) window._spbSyncVariantName(v);
 
         // Variant name in title
         const titleEl = document.querySelector('.pinfo-title');
@@ -1841,7 +1960,81 @@
         }
     }
 
+    function initPhase4Disclosures() {
+        document.querySelectorAll('.pd-disclosure').forEach(function(section) {
+            const button = section.querySelector('.pd-disclosure-heading');
+            const body = section.querySelector('.pd-disclosure-body');
+            if (!button || !body) return;
+            button.addEventListener('click', function() {
+                const opening = !section.classList.contains('is-open');
+                if (opening) body.hidden = false;
+                section.classList.toggle('is-open', opening);
+                button.setAttribute('aria-expanded', String(opening));
+                if (!opening) window.setTimeout(function() {
+                    if (!section.classList.contains('is-open')) body.hidden = true;
+                }, 205);
+            });
+        });
+    }
+
+    function parseSellableQuantity(raw) {
+        const text = String(raw || '').trim().toLowerCase().replace(',', '.');
+        const match = text.match(/(?:^|\s)(\d+(?:\.\d+)?)\s*(ml|l|g|kg|kapsula?|tableta?|cop[eë]|pcs?)(?:\s|$)/i);
+        if (!match) return null;
+        let qty = Number(match[1]), unit = match[2].toLowerCase();
+        if (!qty || qty <= 0) return null;
+        if (unit === 'l') { qty *= 1000; unit = 'ml'; }
+        if (unit === 'kg') { qty *= 1000; unit = 'g'; }
+        if (/^kapsul/.test(unit)) unit = 'kapsulë';
+        else if (/^tablet/.test(unit)) unit = 'tabletë';
+        else if (/^(cop|pcs)/.test(unit)) unit = 'copë';
+        return {qty: qty, unit: unit};
+    }
+
+    window.syncPhase4ProductInfo = function(variant, price, discount) {
+        const effectivePrice = Number(discount || price || 0);
+        const unitEl = document.getElementById('pd-unit-price');
+        const attrValues = variant && variant.attributes ? Object.values(variant.attributes) : [];
+        const quantityText = attrValues.find(function(value) { return parseSellableQuantity(value); })
+            || (variant && variant.variant_name) || (unitEl && unitEl.dataset.baseSize) || '';
+        const quantity = parseSellableQuantity(quantityText);
+        if (unitEl) {
+            let label = '';
+            if (quantity && effectivePrice > 0) {
+                const basis = (quantity.unit === 'ml' || quantity.unit === 'g') ? 100 : 1;
+                label = '€' + (effectivePrice / quantity.qty * basis).toFixed(2) + ' / ' + basis + ' ' + quantity.unit;
+            }
+            unitEl.textContent = label;
+            unitEl.hidden = !label;
+        }
+        if (variant && variant.attributes) {
+            Object.entries(variant.attributes).forEach(function(entry) {
+                const row = document.querySelector('[data-characteristic="' + CSS.escape(entry[0]) + '"] dd');
+                if (row && entry[1] != null && entry[1] !== '') row.textContent = entry[1];
+            });
+            const sizeRow = document.querySelector('[data-characteristic="size"] dd');
+            if (sizeRow && quantityText) sizeRow.textContent = quantityText;
+        }
+        document.querySelectorAll('.pd-disclosure[data-variant-content="true"]').forEach(function(section) {
+            const field = section.dataset.contentField;
+            const content = section.querySelector('.pd-disclosure-content');
+            const value = variant && typeof variant[field] === 'string' ? variant[field].trim() : '';
+            if (content) content.innerHTML = value;
+            section.hidden = !value;
+        });
+    };
+
     document.addEventListener('DOMContentLoaded', () => {
+        initPhase4Disclosures();
+        let initialVariant = null;
+        try {
+            const variants = JSON.parse(document.getElementById('product-variants-json')?.textContent || '[]');
+            const selectedId = window._getSelectedVariantId ? window._getSelectedVariantId() : null;
+            initialVariant = variants.find(function(item) { return item.id === selectedId; }) || null;
+        } catch (error) {}
+        window.syncPhase4ProductInfo(initialVariant,
+            initialVariant ? (initialVariant.price || {{ product.display_price or 0 }}) : {{ product.display_price or 0 }},
+            initialVariant ? (initialVariant.discount_price || null) : null);
         // Open all accordions by default on both desktop and mobile
         var accordionSelector = window.innerWidth > 768
             ? '.pinfo-accordion-desktop .accordion-item'
@@ -1970,11 +2163,54 @@
                     ? '<span class="spb-unit-orig">€' + parseFloat(price).toFixed(2) + '</span><span>€' + ep.toFixed(2) + '</span>'
                     : '<span>€' + ep.toFixed(2) + '</span>';
             }
+            // Toggle discount class so CSS rules apply correctly for the selected variant
+            if (bar) bar.classList.toggle('spb-has-discount', !!(discount && parseFloat(discount) > 0));
             // Update mobile unit line
             var unitLineEl = document.getElementById('spbUnitLine');
             var qty = document.querySelector('.qty-input');
             updateTotal(qty ? (parseInt(qty.value) || 1) : 1);
         };
+
+        // Sync sticky bar thumbnail image when selected variant has own images
+        var _spbOrigThumbSrc = (document.querySelector('.spb-thumb') || {}).src || '';
+        window._spbSyncImage = function(url) {
+            var thumbEl = document.querySelector('.spb-thumb');
+            if (!thumbEl) return;
+            thumbEl.src = url || _spbOrigThumbSrc;
+        };
+
+        // Sync variant size label appended to product name in sticky bar
+        var _spbOrigName = (document.querySelector('.spb-name') || {}).textContent || '';
+        window._spbSyncVariantName = function(v) {
+            var nameEl = document.querySelector('.spb-name');
+            if (!nameEl) return;
+            if (v && v.attributes && Object.keys(v.attributes).length > 0) {
+                nameEl.textContent = _spbOrigName + ' — ' + Object.values(v.attributes).join(' · ');
+            } else {
+                nameEl.textContent = _spbOrigName;
+            }
+        };
+
+        // Initial sync: variant IIFE runs before this IIFE, so _spbSyncPrice was undefined
+        // during auto-selection. Re-apply now that everything is defined.
+        (function() {
+            if (!window._getSelectedVariantId) return;
+            var vJson = document.getElementById('product-variants-json');
+            if (!vJson) return;
+            try {
+                var variants = JSON.parse(vJson.textContent) || [];
+                var id = window._getSelectedVariantId();
+                var v = variants.find(function(x) { return x.id === id; });
+                if (!v) return;
+                var bp = parseFloat('{{ product.display_original_price | float }}');
+                var price = v.price || bp;
+                var discount = v.discount_price || null;
+                window._spbSyncPrice(price, discount);
+                if (v.images && v.images.length > 0) window._spbSyncImage(v.images[0]);
+                else if (v.image_url) window._spbSyncImage(v.image_url);
+                window._spbSyncVariantName(v);
+            } catch(e) {}
+        })();
 
         // Sync qty across all .qty-input elements + update total on every change
         document.addEventListener('change', function(e) {
@@ -3058,7 +3294,7 @@
                     {% elif related.discount_price %}{% set _disc = ((related.display_original_price - related.discount_price) / related.display_original_price * 100)|round|int %}<span class="hp-card-badge sale-label-badge">-{{ _disc }}%</span>
                     {% elif related.labels and 'set' in related.labels %}<span class="set-badge">Set / Paketë</span>
                     {% elif related.labels and 'limited' in related.labels %}<span class="limited-badge">I kufizuar</span>
-                    {% elif related.labels and 'new_arrival' in related.labels %}<span class="new-arrival-badge">I ri</span>
+                    {% elif related.labels and 'new_arrival' in related.labels %}<span class="new-arrival-badge">Risi</span>
                     {% elif related.is_pharmacist_choice %}<span class="pharmacist-badge">Zgjedhja e farmacistit</span>
                     {% elif related.is_best_seller %}<span class="best-seller-badge">Më i shituri</span>{% endif %}
                 </div>

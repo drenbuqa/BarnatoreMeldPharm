@@ -620,49 +620,49 @@ _CATEGORY_HINTS = [
     ('moistur', 'Dermokozmetikë', 'Hidratues'),
     ('thatë', 'Dermokozmetikë', 'Hidratues'),
     ('that', 'Dermokozmetikë', 'Hidratues'),
-    ('diell', 'Dermokozmetikë', 'Mbrojtje nga Dielli'),
-    ('spf', 'Dermokozmetikë', 'Mbrojtje nga Dielli'),
-    ('sunscreen', 'Dermokozmetikë', 'Mbrojtje nga Dielli'),
-    ('serum', 'Dermokozmetikë', None),
-    ('njolla', 'Dermokozmetikë', None),
-    ('pigment', 'Dermokozmetikë', None),
-    ('sensitive', 'Dermokozmetikë', None),
-    ('ndjeshmëri', 'Dermokozmetikë', None),
+    ('diell', 'Dermokozmetikë', 'Kremra Dielli (SPF)'),
+    ('spf', 'Dermokozmetikë', 'Kremra Dielli (SPF)'),
+    ('sunscreen', 'Dermokozmetikë', 'Kremra Dielli (SPF)'),
+    ('serum', 'Dermokozmetikë', 'Serume & Trajtime'),
+    ('njolla', 'Dermokozmetikë', 'Pigmentim & Njolla'),
+    ('pigment', 'Dermokozmetikë', 'Pigmentim & Njolla'),
+    ('sensitive', 'Dermokozmetikë', 'Lëkurë Sensitive'),
+    ('ndjeshmëri', 'Dermokozmetikë', 'Lëkurë Sensitive'),
     ('lëkur', 'Dermokozmetikë', None),
     ('lekur', 'Dermokozmetikë', None),
-    ('fytyrë', 'Dermokozmetikë', None),
-    ('fytyra', 'Dermokozmetikë', None),
+    ('fytyrë', 'Dermokozmetikë', 'Kujdesi për Fytyrën'),
+    ('fytyra', 'Dermokozmetikë', 'Kujdesi për Fytyrën'),
     ('krem', 'Dermokozmetikë', None),
-    # Hair
-    ('flok', 'Flokët', None),
-    ('shampoo', 'Flokët', None),
-    ('shampo', 'Flokët', None),
-    ('hair', 'Flokët', None),
+    # Hair (within Dermokozmetikë)
+    ('flok', 'Dermokozmetikë', 'Kujdes për flokët'),
+    ('shampoo', 'Dermokozmetikë', 'Kujdes për flokët'),
+    ('shampo', 'Dermokozmetikë', 'Kujdes për flokët'),
+    ('hair', 'Dermokozmetikë', 'Kujdes për flokët'),
     # Supplements & vitamins
-    ('vitamin', 'Suplementë & Vitamina', None),
-    ('suplement', 'Suplementë & Vitamina', None),
-    ('omega', 'Suplementë & Vitamina', None),
-    ('magnez', 'Suplementë & Vitamina', None),
-    ('probiotik', 'Suplementë & Vitamina', None),
-    ('imunitet', 'Suplementë & Vitamina', None),
-    ('kolesterol', 'Suplementë & Vitamina', None),
-    ('hekur', 'Suplementë & Vitamina', None),
-    ('energji', 'Suplementë & Vitamina', None),
-    ('kolagjen', 'Suplementë & Vitamina', None),
+    ('vitamin', 'Suplemente & Vitamina', None),
+    ('suplement', 'Suplemente & Vitamina', None),
+    ('omega', 'Suplemente & Vitamina', 'Omega 3 & produkte natyrale'),
+    ('magnez', 'Suplemente & Vitamina', 'Minerale (magnez, hekur, zink)'),
+    ('probiotik', 'Suplemente & Vitamina', None),
+    ('imunitet', 'Suplemente & Vitamina', 'Imunitet'),
+    ('kolesterol', 'Suplemente & Vitamina', None),
+    ('hekur', 'Suplemente & Vitamina', 'Minerale (magnez, hekur, zink)'),
+    ('energji', 'Suplemente & Vitamina', 'Energji & lodhje'),
+    ('kolagjen', 'Suplemente & Vitamina', None),
     # Baby & family
-    ('baby', 'Baby & Mami', None),
-    ('fëmij', 'Baby & Mami', None),
-    ('femij', 'Baby & Mami', None),
-    ('foshnjë', 'Baby & Mami', None),
-    ('foshnja', 'Baby & Mami', None),
-    ('shtatzëni', 'Baby & Mami', None),
-    ('shtatzani', 'Baby & Mami', None),
-    ('mami', 'Baby & Mami', None),
-    # Oral
-    ('dhëmbë', 'Higjiena Gojore', None),
-    ('dheмbe', 'Higjiena Gojore', None),
-    ('pasta dhëmbësh', 'Higjiena Gojore', None),
-    ('gojë', 'Higjiena Gojore', None),
+    ('baby', 'Nënë & Fëmijë', None),
+    ('fëmij', 'Nënë & Fëmijë', 'Vitamina për fëmijë'),
+    ('femij', 'Nënë & Fëmijë', 'Vitamina për fëmijë'),
+    ('foshnjë', 'Nënë & Fëmijë', None),
+    ('foshnja', 'Nënë & Fëmijë', None),
+    ('shtatzëni', 'Nënë & Fëmijë', 'Për gra shtatzëna'),
+    ('shtatzani', 'Nënë & Fëmijë', 'Për gra shtatzëna'),
+    ('mami', 'Nënë & Fëmijë', None),
+    # Oral (within Kujdes Personal & Higjienë)
+    ('dhëmbë', 'Kujdes Personal & Higjienë', 'Kujdes Oral'),
+    ('dheмbe', 'Kujdes Personal & Higjienë', 'Kujdes Oral'),
+    ('pasta dhëmbësh', 'Kujdes Personal & Higjienë', 'Kujdes Oral'),
+    ('gojë', 'Kujdes Personal & Higjienë', 'Kujdes Oral'),
 ]
 
 _CHATBOT_SESSION_MAX = 40
@@ -1138,10 +1138,81 @@ def product_detail(product_id):
     product = applied[0] if applied else product
     related_products = _apply_active_promo(list(related_products))
 
+    # Phase 4A storefront allow-list: only verified, customer-safe fields.
+    public_attribute_config = {
+        'skin_type': ('Lloji i lëkurës', 20), 'skin_needs': ('Nevojat e lëkurës', 30),
+        'usage_zone': ('Zona e përdorimit', 15), 'texture': ('Tekstura', 40),
+        'active_ingredients': ('Përbërësit aktivë', 50), 'spf': ('Faktori mbrojtës', 10),
+        'uva_protection': ('Mbrojtja UVA', 25), 'water_resistant': ('Rezistent ndaj ujit', 26),
+        'tinted': ('Me ngjyrim', 27), 'hair_type': ('Lloji i flokëve', 20),
+        'hair_needs': ('Nevojat e flokëve', 30), 'scalp_type': ('Lloji i skalpit', 35),
+        'form': ('Forma', 30), 'amount_per_unit': ('Sasia për njësi', 40),
+        'unit': ('Njësia', 41), 'age_range': ('Mosha e përshtatshme', 20),
+        'finish': ('Përfundimi', 20), 'coverage': ('Mbulimi', 30),
+        'dermatologist_tested': ('Testuar nga dermatologë', 70),
+        'alcohol_free': ('Pa alkool', 71), 'sulfate_free': ('Pa sulfate', 72),
+        'paraben_free': ('Pa parabene', 73), 'parfume': ('Parfumi', 74),
+    }
+
+    def public_value(key, value):
+        if value in (None, '', [], {}, 'unknown', 'Pa verifikuar'):
+            return None
+        if isinstance(value, bool):
+            return 'Po' if value else 'Jo'
+        if value == 'yes':
+            return 'Po'
+        if value == 'no':
+            return 'Pa parfum' if key == 'parfume' else 'Jo'
+        if isinstance(value, list):
+            return ', '.join(str(item) for item in value if item)
+        if key == 'spf':
+            return f"SPF {value}"
+        return str(value).strip() or None
+
+    characteristics = []
+    if product.get('product_type'):
+        characteristics.append({'key': 'product_type', 'label': 'Lloji i produktit',
+                                'value': product['product_type'], 'order': 0})
+    for key, value in (product.get('attributes') or {}).items():
+        if key not in public_attribute_config:
+            continue
+        label, order = public_attribute_config[key]
+        formatted = public_value(key, value)
+        if formatted:
+            characteristics.append({'key': key, 'label': label, 'value': formatted, 'order': order})
+    if product.get('size'):
+        characteristics.append({'key': 'size', 'label': 'Madhësia / sasia',
+                                'value': product['size'], 'order': 90})
+    characteristics.sort(key=lambda row: row['order'])
+
+    badge_priority = {
+        'skincare': ['skin_type', 'skin_needs', 'parfume', 'active_ingredients'],
+        'suncare': ['spf', 'water_resistant', 'skin_type', 'tinted'],
+        'haircare': ['hair_type', 'scalp_type', 'hair_needs', 'sulfate_free'],
+        'supplements': ['active_ingredients', 'amount_per_unit', 'form'],
+        'baby': ['age_range', 'usage_zone'], 'makeup': ['finish', 'coverage', 'skin_type'],
+    }
+    by_key = {row['key']: row for row in characteristics}
+    characteristic_badges = []
+    for key in badge_priority.get(product.get('attribute_group'), ['skin_type', 'spf', 'hair_type', 'form']):
+        row = by_key.get(key)
+        if row and row['value'] not in characteristic_badges:
+            characteristic_badges.append(row['value'])
+        if len(characteristic_badges) == 3:
+            break
+    variant_content_fields = {
+        field: any((variant.get(field) or '').strip() for variant in (product.get('variants') or [])
+                   if isinstance(variant.get(field), str))
+        for field in ('description', 'how_to_use', 'key_ingredients', 'full_ingredients')
+    }
+
     return render_template('product_detail.html',
                             product=product,
                             related_products=related_products,
-                            favorite_usernames=favorite_usernames)
+                            favorite_usernames=favorite_usernames,
+                            public_characteristics=characteristics,
+                            characteristic_badges=characteristic_badges,
+                            variant_content_fields=variant_content_fields)
 
 @main.route('/about')
 def about():

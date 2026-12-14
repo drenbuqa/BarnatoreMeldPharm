@@ -794,6 +794,9 @@ class Product:
         import random
         if 'display_order' not in data:
             data['display_order'] = random.random()
+        now = datetime.utcnow()
+        data.setdefault('created_at', now)
+        data['updated_at'] = now
         return mongo.db.products.insert_one(data)
 
 
@@ -801,7 +804,7 @@ class Product:
     @staticmethod
 
     def update(product_id, data):
-
+        data['updated_at'] = datetime.utcnow()
         return mongo.db.products.update_one(
 
             {"_id": ObjectId(product_id)},

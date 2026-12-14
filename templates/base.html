@@ -2095,7 +2095,7 @@ document.addEventListener('DOMContentLoaded', function() {
     else if(hasDisc) epBadgeHtml = `<span class="ep-badge">-${pct}%</span>`;
     else if(p.labels && p.labels.includes('set')) epBadgeHtml = '<span class="ep-badge ep-badge-set">Set / Paketë</span>';
     else if(p.labels && p.labels.includes('limited')) epBadgeHtml = '<span class="ep-badge">I kufizuar</span>';
-    else if(p.labels && p.labels.includes('new_arrival')) epBadgeHtml = '<span class="ep-badge ep-badge-new">I ri</span>';
+    else if(p.labels && p.labels.includes('new_arrival')) epBadgeHtml = '<span class="ep-badge ep-badge-new">Risi</span>';
     else if(p.is_pharmacist_choice) epBadgeHtml = '<span class="ep-badge ep-badge-pharm">Zgjedhja e farmacistit</span>';
     else if(p.is_best_seller) epBadgeHtml = '<span class="ep-badge ep-badge-bs">Më i shituri</span>';
     const badge = epBadgeHtml ? `<div class="ep-badge-stack">${epBadgeHtml}</div>` : '';

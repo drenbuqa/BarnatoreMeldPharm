@@ -55,7 +55,7 @@
   {% elif product.discount_price %}{% set _disc=((product.display_original_price-product.discount_price)/product.display_original_price*100)|round|int %}{% set _ = badges.append(('offer', '-' ~ _disc ~ '%', 'hp-card-badge sale-label-badge')) %}
   {% elif product.labels and 'set' in product.labels %}{% set _ = badges.append(('label', 'Set / Paketë', 'set-badge')) %}
   {% elif product.labels and 'limited' in product.labels %}{% set _ = badges.append(('label', 'I kufizuar', 'limited-badge')) %}
-  {% elif product.labels and 'new_arrival' in product.labels %}{% set _ = badges.append(('label', 'I ri', 'new-arrival-badge')) %}
+  {% elif product.labels and 'new_arrival' in product.labels %}{% set _ = badges.append(('label', 'Risi', 'new-arrival-badge')) %}
   {% elif product.is_pharmacist_choice %}{% set _ = badges.append(('pharmacist', 'Zgjedhja e farmacistit', 'pharmacist-badge')) %}
   {% elif product.is_best_seller %}{% set _ = badges.append(('bestseller', 'Më i shituri', 'best-seller-badge')) %}{% endif %}
   <div class="hp-card-img">
@@ -423,7 +423,7 @@
         {% elif product.discount_price %}{% set _fp_disc=((product.display_original_price-product.discount_price)/product.display_original_price*100)|round|int %}{% set _ = fp_badges.append(('offer', '-' ~ _fp_disc ~ '%', 'hp-card-badge sale-label-badge')) %}
         {% elif product.labels and 'set' in product.labels %}{% set _ = fp_badges.append(('label', 'Set / Paketë', 'set-badge')) %}
         {% elif product.labels and 'limited' in product.labels %}{% set _ = fp_badges.append(('label', 'I kufizuar', 'limited-badge')) %}
-        {% elif product.labels and 'new_arrival' in product.labels %}{% set _ = fp_badges.append(('label', 'I ri', 'new-arrival-badge')) %}
+        {% elif product.labels and 'new_arrival' in product.labels %}{% set _ = fp_badges.append(('label', 'Risi', 'new-arrival-badge')) %}
         {% elif product.is_pharmacist_choice %}{% set _ = fp_badges.append(('pharmacist', 'Zgjedhja e farmacistit', 'pharmacist-badge')) %}
         {% elif product.is_best_seller %}{% set _ = fp_badges.append(('bestseller', 'Më i shituri', 'best-seller-badge')) %}{% endif %}
         <div class="hp-card" data-href="{{ url_for('main.product_detail', product_id=product._id) }}" onclick="window.location.href=this.dataset.href">

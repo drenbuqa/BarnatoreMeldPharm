@@ -334,7 +334,7 @@
                 {% elif product.discount_price %}{% set _disc = ((product.display_original_price - product.discount_price) / product.display_original_price * 100)|round|int %}{% set _ = cr_badges.append(('-' ~ _disc ~ '%', 'hp-card-badge sale-label-badge')) %}
                 {% elif product.labels and 'set' in product.labels %}{% set _ = cr_badges.append(('Set / Paketë', 'set-badge')) %}
                 {% elif product.labels and 'limited' in product.labels %}{% set _ = cr_badges.append(('I kufizuar', 'limited-badge')) %}
-                {% elif product.labels and 'new_arrival' in product.labels %}{% set _ = cr_badges.append(('I ri', 'new-arrival-badge')) %}
+                {% elif product.labels and 'new_arrival' in product.labels %}{% set _ = cr_badges.append(('Risi', 'new-arrival-badge')) %}
                 {% elif product.is_pharmacist_choice %}{% set _ = cr_badges.append(('Zgjedhja e farmacistit', 'pharmacist-badge')) %}
                 {% elif product.is_best_seller %}{% set _ = cr_badges.append(('Më i shituri', 'best-seller-badge')) %}{% endif %}
                 <div class="hp-card{% if product.auto_oct_discount %} hp-card--oct{% endif %}" data-href="{{ url_for('main.product_detail', product_id=product._id) }}" onclick="window.location.href=this.dataset.href">

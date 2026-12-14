@@ -58,7 +58,7 @@
     color: #6C531C !important;
 }
 
-/* I ri — soft blue-gray / dark slate */
+/* Risi — soft blue-gray / dark slate */
 .new-arrival-badge {
     background: #E3EAF0 !important;
     color: #435969 !important;
@@ -105,7 +105,7 @@
 }
 .pinfo-badge i { display: none !important; }
 
-/* sage = Set/Paketë + Farmacisti; amber = Më i shituri; blue = I ri; red/olive = clay/brick */
+/* sage = Set/Paketë + Farmacisti; amber = Më i shituri; blue = Risi; red/olive = clay/brick */
 .pinfo-badge--sage   { background: #E3E9DE !important; color: #40564A !important; border: none !important; }
 .pinfo-badge--amber  { background: #EDE4D2 !important; color: #6C531C !important; border: none !important; }
 .pinfo-badge--blue   { background: #E3EAF0 !important; color: #435969 !important; border: none !important; }

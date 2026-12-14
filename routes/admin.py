@@ -698,6 +698,7 @@ def _build_product_data(main_img, images, option_groups, variants, base_price, b
         "size": request.form.get('size'),
         "price": price,
         "discount_price": discount_price,
+        # Date entered as local Kosovo time (Europe/Belgrade / CET+1) but stored as naive UTC midnight — acceptable for daily granularity.
         "discount_from": _form_optional_date('discount_from'),
         "discount_until": _form_optional_date('discount_until'),
         "description": request.form.get('description'),
@@ -709,6 +710,7 @@ def _build_product_data(main_img, images, option_groups, variants, base_price, b
         "in_stock": request.form.get('in_stock') == 'on',
         "how_to_use": request.form.get('how_to_use'),
         "key_ingredients": request.form.get('key_ingredients'),
+        "full_ingredients": request.form.get('full_ingredients'),
         "variant_group": request.form.get('variant_group', '').strip() or None,
         "option_groups": option_groups,
         "variants": variants,
@@ -805,9 +807,7 @@ def new_product():
         main_img, main_err = _try_import(main_img_raw)
         if main_err:
             flash(f'Gabim: {main_err}  Produkti NUK u ruajt. Provoni një URL tjetër.', 'danger')
-            return render_template('admin/product_form.html', product=None, categories=CATEGORIES,
-                                   worker_url=os.environ.get('WORKER_UPLOAD_URL',''),
-                                   worker_secret=os.environ.get('WORKER_UPLOAD_SECRET',''))
+            return render_template('admin/product_form.html', product=None, categories=CATEGORIES)
 
         images = [main_img]
         for url in extra_raws:
@@ -830,9 +830,7 @@ def new_product():
         Product.create(product_data)
         flash('Produkti u krijua me sukses!', 'success')
         return redirect(url_for('admin.dashboard'))
-    return render_template('admin/product_form.html', product=None, categories=CATEGORIES,
-                           worker_url=os.environ.get('WORKER_UPLOAD_URL',''),
-                           worker_secret=os.environ.get('WORKER_UPLOAD_SECRET',''))
+    return render_template('admin/product_form.html', product=None, categories=CATEGORIES)
 
 
 @admin.route('/product/edit/<product_id>', methods=['GET', 'POST'])
@@ -892,9 +890,7 @@ def edit_product(product_id):
             return redirect(urlunparse(parsed._replace(fragment=f'prod-{product_id}')))
         return redirect(url_for('admin.products_page'))
 
-    return render_template('admin/product_form.html', product=product, categories=CATEGORIES,
-                           worker_url=os.environ.get('WORKER_UPLOAD_URL',''),
-                           worker_secret=os.environ.get('WORKER_UPLOAD_SECRET',''))
+    return render_template('admin/product_form.html', product=product, categories=CATEGORIES)
 
 @admin.route('/product/delete/<product_id>', methods=['POST'])
 @login_required
@@ -955,6 +951,25 @@ def delete_product_permanent(product_id):
     return jsonify({'success': True})
 
 
+@admin.route('/check_sku')
+@login_required
+@admin_required
+def check_sku():
+    sku = request.args.get('sku', '').strip()
+    exclude_id = request.args.get('exclude_id', '').strip()
+    if not sku:
+        return jsonify({'duplicate': False, 'count': 0})
+    query = {
+        'is_deleted': {'$ne': True},
+        '$or': [{'sku': sku}, {'variants.sku': sku}],
+    }
+    if exclude_id and _validate_object_id(exclude_id):
+        from bson import ObjectId
+        query['_id'] = {'$ne': ObjectId(exclude_id)}
+    count = mongo.db.products.count_documents(query)
+    return jsonify({'duplicate': count > 0, 'count': count})
+
+
 @admin.route('/product/details/<product_id>')
 @login_required
 @admin_required
@@ -985,6 +1000,7 @@ def product_details_json(product_id):
         'description': p.get('description', ''),
         'how_to_use': p.get('how_to_use', ''),
         'key_ingredients': p.get('key_ingredients', ''),
+        'full_ingredients': p.get('full_ingredients', ''),
         'image_url': p.get('image_url', ''),
         'images': p.get('images', []),
         'in_stock': p.get('in_stock', True),
@@ -992,7 +1008,19 @@ def product_details_json(product_id):
         'variant_group': p.get('variant_group', ''),
         'labels': labels,
         'variants_count': len(variants),
-        'variants': [{'name': v.get('name',''), 'price': v.get('price'), 'sku': v.get('sku','')} for v in variants],
+        'variants': [
+            {
+                'name': (
+                    v.get('variant_name')
+                    or ' / '.join(str(x) for x in v.get('attributes', {}).values() if x)
+                    or 'Variant'
+                ),
+                'price': v.get('price'),
+                'sku': v.get('sku', ''),
+                'attributes': v.get('attributes', {}),
+            }
+            for v in variants
+        ],
         'created_at': created_str,
     })
 
@@ -2493,6 +2521,324 @@ def upload_image():
     except Exception as e:
         return jsonify(error=f'Gabim gjatë ngarkimit: {str(e)}'), 500
 
+
+@admin.route('/upload_image_secure', methods=['POST'])
+@login_required
+@admin_required
+def upload_image_secure():
+    """Server-side upload to R2 — no credentials ever reach the browser."""
+    import io, os, uuid
+    from PIL import Image, ImageOps
+    import boto3
+    from botocore.config import Config as BotoConfig
+
+    file = request.files.get('file')
+    if not file or not file.filename:
+        return jsonify(error='Nuk u ngarkua asnjë skedar.'), 400
+
+    if not (file.content_type or '').startswith('image/'):
+        return jsonify(error='Lloji i skedarit nuk mbështetet. Përdorni JPG, PNG ose WebP.'), 400
+
+    data = file.read()
+
+    if len(data) > 10 * 1024 * 1024:
+        return jsonify(error='Skedari është shumë i madh (max 10 MB).'), 400
+
+    sig = data[:12]
+    is_known = (
+        sig[:3] == b'\xff\xd8\xff'      # JPEG
+        or sig[:4] == b'\x89PNG'           # PNG
+        or sig[:4] == b'RIFF'               # WebP
+        or sig[:4] == b'GIF8'               # GIF
+        or sig[4:8] == b'ftyp'              # AVIF/HEIC
+    )
+    if not is_known:
+        return jsonify(error='Skedari nuk u njoh si imazh i vlefshëm.'), 400
+
+    image_type = request.form.get('type', 'product')
+
+    try:
+        img = Image.open(io.BytesIO(data))
+        try:
+            img = ImageOps.exif_transpose(img)
+        except Exception:
+            pass
+
+        if image_type == 'banner':
+            img = img.convert('RGB')
+            img.thumbnail((1600, 1600), Image.LANCZOS)
+        else:
+            if img.mode not in ('RGBA', 'RGB'):
+                img = img.convert('RGBA')
+            img.thumbnail((1000, 1000), Image.LANCZOS)
+            canvas = Image.new('RGB', (1000, 1000), (255, 255, 255))
+            ox = (1000 - img.width) // 2
+            oy = (1000 - img.height) // 2
+            mask = img.split()[3] if img.mode == 'RGBA' else None
+            canvas.paste(img.convert('RGB'), (ox, oy), mask)
+            img = canvas
+
+        buf = io.BytesIO()
+        img.save(buf, format='JPEG', quality=88, optimize=True)
+        buf.seek(0)
+
+        prefix = 'banners' if image_type == 'banner' else 'products'
+        key = f"{prefix}/{uuid.uuid4()}.jpg"
+
+        r2_endpoint = os.environ.get('R2_ENDPOINT', '')
+        r2_bucket   = os.environ.get('R2_BUCKET', '')
+        r2_pub_url  = os.environ.get('R2_PUBLIC_URL', '').rstrip('/')
+
+        s3 = boto3.client(
+            's3',
+            endpoint_url=r2_endpoint,
+            aws_access_key_id=os.environ.get('R2_ACCESS_KEY_ID', ''),
+            aws_secret_access_key=os.environ.get('R2_SECRET_ACCESS_KEY', ''),
+            config=BotoConfig(signature_version='s3v4'),
+            region_name='auto',
+        )
+        s3.upload_fileobj(buf, r2_bucket, key, ExtraArgs={'ContentType': 'image/jpeg'})
+
+        return jsonify(url=f"{r2_pub_url}/{key}")
+
+    except Exception as e:
+        return jsonify(error=f'Gabim gjatë ngarkimit: {str(e)}'), 500
+
+
+
+# ── NEW PRODUCT EDITOR V2 (feature branch — disabled by default) ──────────────
+# Access at /admin/product/new-v2 and /admin/product/edit-v2/<id>
+# The legacy editor remains fully functional at /admin/product/new and /admin/product/edit/<id>
+
+@admin.route('/product/new-v2', methods=['GET'])
+@login_required
+@admin_required
+def new_product_v2():
+    """New product editor — Phase 3A development route."""
+    brands = sorted({
+        b.strip() for b in
+        mongo.db.products.distinct('brand', {'is_deleted': {'$ne': True}})
+        if b and str(b).strip()
+    })
+    return render_template(
+        'admin/product_editor_v2.html',
+        product=None,
+        categories=CATEGORIES,
+        brands=brands,
+    )
+
+
+@admin.route('/product/edit-v2/<product_id>', methods=['GET'])
+@login_required
+@admin_required
+def edit_product_v2(product_id):
+    """Edit product — Phase 3A development route."""
+    if not _validate_object_id(product_id):
+        flash('Produkti nuk ekziston.', 'danger')
+        return redirect(url_for('admin.products_page'))
+    product = mongo.db.products.find_one({'_id': __import__('bson').ObjectId(product_id)})
+    if not product:
+        flash('Produkti nuk ekziston.', 'danger')
+        return redirect(url_for('admin.products_page'))
+    product['_id'] = str(product['_id'])
+    brands = sorted({
+        b.strip() for b in
+        mongo.db.products.distinct('brand', {'is_deleted': {'$ne': True}})
+        if b and str(b).strip()
+    })
+    return render_template(
+        'admin/product_editor_v2.html',
+        product=product,
+        categories=CATEGORIES,
+        brands=brands,
+    )
+
+
+@admin.route('/product/save-v2', methods=['POST'])
+@admin.route('/product/save-v2/<product_id>', methods=['POST'])
+@login_required
+@admin_required
+def save_product_v2(product_id=None):
+    """JSON save endpoint for the v2 product editor.
+
+    Receives a JSON body. For edits, loads the existing document first so that
+    unknown legacy fields are never lost. Uses $set with an explicit field list
+    so that a media-only save cannot overwrite commercial fields and vice versa.
+    """
+    from bson import ObjectId as _ObjId
+    import random as _random
+
+    payload = request.get_json(silent=True)
+    if not payload:
+        return jsonify(ok=False, error='Nuk u dërguan të dhëna.'), 400
+
+    # ── Determine save scope ──────────────────────────────────────────────────
+    # Client sends scope: 'full' | 'media' | 'content' | 'commercial'
+    scope = payload.get('scope', 'full')
+
+    # ── Validate product ID for edits ─────────────────────────────────────────
+    existing_doc = None
+    if product_id:
+        if not _validate_object_id(product_id):
+            return jsonify(ok=False, error='ID produkti i pavlefshëm.'), 400
+        existing_doc = mongo.db.products.find_one({'_id': _ObjId(product_id)})
+        if not existing_doc:
+            return jsonify(ok=False, error='Produkti nuk u gjet.'), 404
+
+    # ── Validate variant IDs ──────────────────────────────────────────────────
+    incoming_variants = payload.get('variants') or []
+    existing_variants = (existing_doc or {}).get('variants') or []
+    existing_variant_ids = {v.get('id') for v in existing_variants if v.get('id')}
+
+    validated_variants = []
+    seen_ids = set()
+    for v in incoming_variants:
+        vid = v.get('id') or ''
+        if not vid:
+            vid = str(uuid.uuid4())
+        elif vid in seen_ids:
+            return jsonify(ok=False, error=f'ID variant i duplikuar: {vid}'), 400
+        elif existing_doc and vid not in existing_variant_ids:
+            # New variant in an existing product: allow if it looks like a UUID
+            pass
+        seen_ids.add(vid)
+        validated_variants.append({**v, 'id': vid})
+
+    # ── Build the update dict based on scope ──────────────────────────────────
+    now = datetime.utcnow()
+    update = {'updated_at': now}
+
+    if scope in ('full', 'content'):
+        update['name']             = (payload.get('name') or '').strip() or None
+        update['brand']            = (payload.get('brand') or '').strip() or None
+        update['category']         = payload.get('category') or None
+        update['subcategory']      = payload.get('subcategory') or None
+        update['size']             = (payload.get('size') or '').strip() or None
+        update['description']      = payload.get('description') or ''
+        update['how_to_use']       = payload.get('how_to_use') or ''
+        update['key_ingredients']  = payload.get('key_ingredients') or ''
+        update['full_ingredients'] = payload.get('full_ingredients') or ''
+        # Phase 3A.2: product type and attributes (additive — does not remove unknown legacy fields)
+        if payload.get('product_type') is not None:
+            update['product_type'] = (payload.get('product_type') or '').strip() or None
+        if payload.get('attribute_group') is not None:
+            update['attribute_group'] = (payload.get('attribute_group') or '').strip() or None
+        if payload.get('attributes') is not None:
+            update['attributes'] = payload.get('attributes') or {}
+        # Internal-only provenance. Public product serializers use explicit
+        # projections and never expose this administrative field.
+        if payload.get('sources') is not None:
+            update['sources'] = [
+                {
+                    'url': str(source.get('url') or '').strip(),
+                    'label': str(source.get('label') or '').strip(),
+                }
+                for source in (payload.get('sources') or [])
+                if isinstance(source, dict) and (source.get('url') or source.get('label'))
+            ]
+
+    if scope in ('full', 'commercial'):
+        def _float_or_none(val):
+            try: return float(val) if val not in (None, '', 0, '0') else None
+            except (ValueError, TypeError): return None
+        def _float_req(val, default=0.0):
+            try: return float(val)
+            except (ValueError, TypeError): return default
+
+        update['sku']            = (payload.get('sku') or '').strip() or None
+        update['barcode']        = (payload.get('barcode') or '').strip() or None
+        update['price']          = _float_req(payload.get('price'))
+        update['discount_price'] = _float_or_none(payload.get('discount_price'))
+        update['in_stock']       = bool(payload.get('in_stock', True))
+        update['is_best_seller']        = bool(payload.get('is_best_seller'))
+        update['is_pharmacist_choice']  = bool(payload.get('is_pharmacist_choice'))
+        update['featured']              = bool(payload.get('featured'))
+        update['is_limited']            = bool(payload.get('is_limited'))
+        update['is_new']                = bool(payload.get('is_new'))
+        update['is_on_sale']            = bool(payload.get('is_on_sale'))
+        update['is_bundle']             = bool(payload.get('is_bundle'))
+        update['has_variants']          = bool(payload.get('has_variants'))
+        update['variant_group']         = (payload.get('variant_group') or '').strip() or None
+
+        # Discount dates: sent as ISO strings or null
+        def _parse_dt(val):
+            if not val: return None
+            try: return datetime.strptime(val[:10], '%Y-%m-%d')
+            except (ValueError, TypeError): return None
+        update['discount_from']  = _parse_dt(payload.get('discount_from'))
+        update['discount_until'] = _parse_dt(payload.get('discount_until'))
+
+    if scope in ('full', 'media'):
+        images = [u for u in (payload.get('images') or []) if u and str(u).strip()]
+        update['images']    = images
+        update['image_url'] = images[0] if images else ''
+        update['image_alts'] = [str(alt or '').strip() for alt in (payload.get('image_alts') or [])]
+        update['variant_images'] = {
+            str(key): [url for url in (urls or []) if url and str(url).strip()]
+            for key, urls in (payload.get('variant_images') or {}).items()
+            if isinstance(urls, list)
+        }
+
+    if scope in ('full', 'variants') or 'variants' in payload:
+        # option_groups: passed through as-is from client
+        update['option_groups'] = payload.get('option_groups') or []
+        update['variants']      = validated_variants
+
+        # When variants exist, derive product-level price from lowest in-stock variant price
+        if validated_variants:
+            in_stock_prices = [
+                v['price'] for v in validated_variants
+                if v.get('price') and v.get('in_stock', True)
+            ]
+            if in_stock_prices and scope == 'full':
+                update.setdefault('price', min(in_stock_prices))
+
+    # ── Create or update ──────────────────────────────────────────────────────
+    if existing_doc is None:
+        # New product: start from scratch
+        import random as _r
+        doc = {
+            'created_at': now,
+            'display_order': _r.random(),
+            'is_deleted': False,
+            'image_upload_status': 'done',
+        }
+        doc.update(update)
+        result = mongo.db.products.insert_one(doc)
+        new_id = str(result.inserted_id)
+        return jsonify(ok=True, product_id=new_id,
+                       redirect_url=url_for('admin.edit_product_v2', product_id=new_id))
+    else:
+        # Edit: $set only the keys we know about; unknown fields are untouched
+        mongo.db.products.update_one(
+            {'_id': _ObjId(product_id)},
+            {'$set': update}
+        )
+        return jsonify(ok=True, product_id=product_id)
+
+
+@admin.route('/product/brands-list')
+@login_required
+@admin_required
+def brands_list_api():
+    """Return all known brand names for the brand combobox."""
+    brands = sorted({
+        b.strip() for b in
+        mongo.db.products.distinct('brand', {'is_deleted': {'$ne': True}})
+        if b and str(b).strip()
+    })
+    return jsonify(brands=brands)
+
+
+@admin.route('/product/subcategories/<path:category_name>')
+@login_required
+@admin_required
+def subcategories_api(category_name):
+    """Return subcategories for a given category."""
+    subs = CATEGORIES.get(category_name, [])
+    return jsonify(subcategories=subs)
+
+# ── END NEW PRODUCT EDITOR V2 ─────────────────────────────────────────────────
 
 
 @admin.route('/recent-events')

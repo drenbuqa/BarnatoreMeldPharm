@@ -1,0 +1,763 @@
+{% extends "admin/base.html" %}
+{% block title %}{% if product %}{{ product.name }}{% else %}Produkt i ri{% endif %} — Meld Pharm Admin{% endblock %}
+{% block page_title %}{% endblock %}
+{% block page_action %}{% endblock %}
+
+{% block admin_content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/segments/product-editor.css', v='4a.1') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.snow.min.css">
+<style>
+.admin-main>.admin-topbar{display:none!important}
+.admin-content-body{padding:0!important;overflow:visible;background:#f6f7f6}
+</style>
+
+{# ── Data islands ──────────────────────────────────────────────────────────── #}
+<script id="pe-product-data" type="application/json">{{ product | tojson if product else 'null' }}</script>
+<script id="pe-categories-data" type="application/json">{{ categories | tojson }}</script>
+<script id="pe-brands-data" type="application/json">{{ brands | tojson }}</script>
+
+<div class="pe-wrap" id="peWrap">
+
+{# ══════════════════════════════════════════════════════════════════════════
+   STICKY HEADER
+══════════════════════════════════════════════════════════════════════════ #}
+<div class="pe-header" id="peHeader">
+  <div class="pe-header-inner">
+
+    {# Back + title + actions #}
+    <div class="pe-title-row">
+      <div class="pe-title-left">
+        <div class="pe-title-name-row">
+          <a class="pe-back-btn" href="{{ url_for('admin.products_page') }}" title="Kthehu te produktet">
+            <i class="fas fa-arrow-left"></i>
+          </a>
+          <h1 class="pe-title" id="peHeaderName">{% if product %}{{ product.name }}{% else %}Produkt i ri{% endif %}</h1>
+          <span class="pe-status-pill {% if product %}published{% else %}unsaved{% endif %}" id="peStatusPill">
+            {% if product %}Publikuar{% else %}I paruajtur{% endif %}
+          </span>
+        </div>
+        {% if product and product.brand %}
+        <nav class="pe-breadcrumb">
+          <span>{{ product.brand }}</span>
+        </nav>
+        {% endif %}
+      </div>
+      <div class="pe-header-actions">
+        {% if product %}
+        <div class="pe-actions-menu-wrap">
+          <button class="pe-btn-secondary pe-btn-sm" id="peActionsMenuBtn" onclick="PEditor.toggleActionsMenu()">
+            <i class="fas fa-ellipsis-h"></i>
+          </button>
+          <div class="pe-actions-dropdown" id="peActionsDropdown" hidden>
+            <button onclick="PEditor.duplicateProduct()"><i class="fas fa-copy"></i> Dupliko produktin</button>
+            <button onclick="PEditor.deleteProduct()" class="danger"><i class="fas fa-trash"></i> Fshi produktin</button>
+          </div>
+        </div>
+        <a href="/product/{{ product._id }}" target="_blank" class="pe-btn-secondary pe-btn-sm">
+          <i class="fas fa-eye"></i> Parashiko
+        </a>
+        {% endif %}
+        <button class="pe-btn-secondary pe-btn-sm" onclick="PEditor.cancel()">Anulo</button>
+        <button class="pe-btn-primary" id="peSaveBtn" onclick="PEditor.save()">
+          <i class="fas fa-save"></i>
+          <span>{% if product %}Ruaj ndryshimet{% else %}Krijo produktin{% endif %}</span>
+        </button>
+      </div>
+    </div>
+
+    {# Tab navigation #}
+    <div class="pe-tabs-nav" role="tablist">
+      <button class="pe-tab active" data-tab="informacioni" role="tab" onclick="PEditor.switchTab('informacioni')">
+        Informacioni
+      </button>
+      <button class="pe-tab" data-tab="variantet" role="tab" onclick="PEditor.switchTab('variantet')">
+        Variantet <span class="pe-tab-count" id="tbVariantet" hidden>0</span>
+      </button>
+      <button class="pe-tab" data-tab="fotografite" role="tab" onclick="PEditor.switchTab('fotografite')">
+        Fotografitë <span class="pe-tab-count" id="tbFotograife" hidden>0</span>
+      </button>
+      <button class="pe-tab" data-tab="karakteristikat" role="tab" onclick="PEditor.switchTab('karakteristikat')">
+        Karakteristikat
+      </button>
+      <button class="pe-tab" data-tab="permbajtja" role="tab" onclick="PEditor.switchTab('permbajtja')">
+        Përmbajtja
+      </button>
+    </div>
+  </div>
+</div>
+
+{# ══════════════════════════════════════════════════════════════════════════
+   TAB PANELS
+══════════════════════════════════════════════════════════════════════════ #}
+<div class="pe-panels-wrap">
+
+{# ─── INFORMACIONI ──────────────────────────────────────────────────────── #}
+<div class="pe-panel" id="panel-informacioni" role="tabpanel">
+  <div class="pe-two-col">
+
+    {# LEFT: main fields #}
+    <div class="pe-col-main">
+
+      {# Card: basic info #}
+      <div class="pe-card">
+        <h3 class="pe-card-title">Informacionet bazë</h3>
+
+        <div class="pe-field">
+          <label class="pe-label" for="peName">Emri i produktit <span class="req">*</span></label>
+          <input type="text" id="peName" class="pe-input"
+                 placeholder="p.sh. Effaclar Purifying Foaming Gel"
+                 value="{{ product.name if product else '' }}"
+                 oninput="PEditor.onNameChange(this)">
+          <span class="pe-field-err" id="err-name" hidden>Emri është i detyrueshëm.</span>
+        </div>
+
+        <div class="pe-basic-row">
+          <div class="pe-field">
+            <label class="pe-label" for="peBrand">Marka <span class="req">*</span></label>
+            <div class="pe-combo" id="peBrandCombo">
+              <input type="text" id="peBrand" class="pe-input pe-combo-input"
+                     placeholder="Zgjidh markën"
+                     value="{{ product.brand if product else '' }}"
+                     autocomplete="off"
+                     oninput="PEditor.onBrandInput(this)"
+                     onfocus="PEditor.onBrandFocus()"
+                     onblur="PEditor.onBrandBlur()">
+              <ul class="pe-combo-list" id="peBrandList"></ul>
+            </div>
+          </div>
+          <div class="pe-field" id="peVariantToggleField">
+            <label class="pe-label">Variantet</label>
+            <div class="pe-segment pe-segment-full" id="peVariantSegment">
+              <button type="button" id="segNoVariants" class="pe-seg-btn active"
+                      onclick="PEditor.setVariantMode(false)">
+                Pa variante
+              </button>
+              <button type="button" id="segWithVariants" class="pe-seg-btn"
+                      onclick="PEditor.setVariantMode(true)">
+                Me variante
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {# Card: simple product commercial fields #}
+      <div class="pe-card" id="peSimpleCard">
+        <h3 class="pe-card-title">Çmimi dhe stoku</h3>
+        <div class="pe-row-3">
+          <div class="pe-field">
+            <label class="pe-label" for="peSize">Madhësia / sasia</label>
+            <input type="text" id="peSize" class="pe-input" placeholder="p.sh. 200 ml"
+                   value="{{ product.size if product else '' }}"
+                   oninput="PEditor.onFieldChange()">
+          </div>
+          <div class="pe-field">
+            <label class="pe-label" for="peSku">SKU</label>
+            <input type="text" id="peSku" class="pe-input" placeholder="p.sh. L1083"
+                   value="{{ product.sku if product else '' }}"
+                   oninput="PEditor.onFieldChange()">
+          </div>
+          <div class="pe-field">
+            <label class="pe-label" for="peBarcode">Barkodi / EAN</label>
+            <input type="text" id="peBarcode" class="pe-input" placeholder="p.sh. 3337872413682"
+                   value="{{ product.barcode if product else '' }}"
+                   oninput="PEditor.onFieldChange()">
+          </div>
+        </div>
+
+        <div class="pe-row-2" style="margin-top:1rem">
+          <div class="pe-field">
+            <label class="pe-label" for="pePrice">Çmimi i rregullt <span class="req">*</span></label>
+            <div class="pe-input-prefix-wrap">
+              <span class="pe-input-prefix">€</span>
+              <input type="number" id="pePrice" class="pe-input pe-input-prefixed"
+                     step="0.01" min="0" placeholder="0.00"
+                     value="{{ '%.2f' | format(product.price) if product and product.price else '' }}"
+                     oninput="PEditor.onFieldChange();PEditor.onPriceChange()">
+            </div>
+            <span class="pe-field-err" id="err-price" hidden>Çmimi është i detyrueshëm.</span>
+          </div>
+          <div class="pe-field pe-stock-field">
+            <label class="pe-label">Stoku</label>
+            <label class="pe-toggle-row">
+              <input type="checkbox" id="peInStock" class="pe-toggle-chk"
+                     {% if not product or product.in_stock != false %}checked{% endif %}
+                     onchange="PEditor.onFieldChange()">
+              <span class="pe-toggle-track"><span class="pe-toggle-thumb"></span></span>
+              <span class="pe-toggle-label" id="peInStockLabel">Në stok</span>
+            </label>
+          </div>
+        </div>
+
+        {# Discount — collapsed by default, only shown on click #}
+        <div class="pe-discount-section" id="peDiscountSection">
+          <button type="button" class="pe-add-link" id="peDiscountAddBtn"
+                  onclick="PEditor.toggleDiscount()">
+            <i class="fas fa-tag"></i> Shto zbritje
+          </button>
+
+          <div class="pe-discount-panel" id="peDiscountPanel" style="display:none">
+            <div class="pe-discount-panel-header">
+              <span class="pe-discount-panel-title"><i class="fas fa-tag"></i> Zbritje aktive</span>
+              <button type="button" class="pe-remove-link" onclick="PEditor.removeDiscount()">
+                <i class="fas fa-times"></i> Hiq zbritjen
+              </button>
+            </div>
+            <div class="pe-row-3">
+              <div class="pe-field">
+                <label class="pe-label" for="peDiscountPrice">Çmimi me zbritje</label>
+                <div class="pe-input-prefix-wrap">
+                  <span class="pe-input-prefix">€</span>
+                  <input type="number" id="peDiscountPrice" class="pe-input pe-input-prefixed"
+                         step="0.01" min="0" placeholder="0.00"
+                         value="{{ '%.2f' | format(product.discount_price) if product and product.discount_price else '' }}"
+                         oninput="PEditor.onDiscountChange('price')">
+                </div>
+              </div>
+              <div class="pe-field">
+                <label class="pe-label" for="peDiscountPct">Zbritja %</label>
+                <div class="pe-input-affix-wrap">
+                  <input type="number" id="peDiscountPct" class="pe-input"
+                         step="1" min="1" max="99" placeholder="0"
+                         oninput="PEditor.onDiscountChange('pct')">
+                  <span class="pe-input-suffix">%</span>
+                </div>
+              </div>
+              <div></div>
+            </div>
+            <label class="pe-toggle-row" style="margin-top:.5rem">
+              <input type="checkbox" id="peDiscScheduleChk" class="pe-toggle-chk"
+                     onchange="PEditor.toggleDiscountSchedule()">
+              <span class="pe-toggle-track"><span class="pe-toggle-thumb"></span></span>
+              <span class="pe-toggle-label">Planifiko kohën</span>
+            </label>
+            <div id="peDiscScheduleFields" style="display:none">
+              <div class="pe-row-2" style="margin-top:.75rem">
+                <div class="pe-field">
+                  <label class="pe-label" for="peDiscFrom">Fillon</label>
+                  <input type="date" id="peDiscFrom" class="pe-input"
+                         value="{{ product.discount_from.strftime('%Y-%m-%d') if product and product.discount_from and product.discount_from.strftime is defined else (product.discount_from[:10] if product and product.discount_from else '') }}"
+                         onchange="PEditor.onFieldChange()">
+                </div>
+                <div class="pe-field">
+                  <label class="pe-label" for="peDiscUntil">Mbaron</label>
+                  <input type="date" id="peDiscUntil" class="pe-input"
+                         value="{{ product.discount_until.strftime('%Y-%m-%d') if product and product.discount_until and product.discount_until.strftime is defined else (product.discount_until[:10] if product and product.discount_until else '') }}"
+                         onchange="PEditor.onFieldChange()">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {# Card: compact variant summary #}
+      <div class="pe-card" id="peVariantSummaryCard" style="display:none">
+        <div class="pe-variant-summary-header">
+          <h3 class="pe-card-title" style="margin:0">Variantet</h3>
+          <button class="pe-add-link" onclick="PEditor.switchTab('variantet')">
+            Menaxho <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+        <div id="peVariantSummaryList"></div>
+      </div>
+
+    </div>{# /pe-col-main #}
+
+    {# RIGHT: sidebar #}
+    <div class="pe-col-side">
+
+      {# Kategorizimi #}
+      <div class="pe-card pe-card-side">
+        <h3 class="pe-card-title">Kategorizimi</h3>
+        <div class="pe-field">
+          <label class="pe-label" for="peCat">Kategoria</label>
+          <select id="peCat" class="pe-select" onchange="PEditor.onCatChange()">
+            <option value="">Zgjidh kategorinë</option>
+            {% for cat in categories %}
+            <option value="{{ cat }}" {% if product and product.category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="pe-field">
+          <label class="pe-label" for="peSub">Nënkategoria</label>
+          <select id="peSub" class="pe-select" onchange="PEditor.onSubcategoryChange()" disabled>
+            <option value="" disabled selected>Zgjidh fillimisht kategorinë</option>
+          </select>
+        </div>
+        <div class="pe-field">
+          <label class="pe-label" for="peProductTypeInfo">Lloji i produktit</label>
+          <select id="peProductTypeInfo" class="pe-select" onchange="PEditor.onProductTypeChange()"
+                  data-current="{{ product.product_type if product else '' }}" disabled>
+            <option value="" disabled selected>Zgjidh fillimisht nënkategorinë</option>
+          </select>
+          <span class="pe-helper" id="peProductTypeStatus">Opsionet përshtaten automatikisht sipas kategorizimit.</span>
+        </div>
+        {# Hidden: variant_group preserved #}
+        <input type="hidden" id="peVariantGroup" value="{{ product.variant_group if product and product.variant_group else '' }}">
+      </div>
+
+      {# Photo card #}
+      {% if not product %}
+      <div class="pe-card pe-card-side">
+        <h3 class="pe-card-title">Fotografia e produktit</h3>
+        <div class="pe-new-photo-zone" onclick="PEditor.switchTab('fotografite')">
+          <i class="fas fa-image pe-new-photo-icon"></i>
+          <span>Ngarko foto</span>
+        </div>
+      </div>
+      {% else %}
+      <div class="pe-card pe-card-side pe-preview-card" id="peLivePreviewCard">
+        <h3 class="pe-card-title">Pamja në dyqan</h3>
+        <div class="pe-preview-img-wrap">
+          <img id="pePreviewImg" src="" alt="" style="display:none">
+          <div class="pe-preview-img-ph" id="pePreviewImgPh"><i class="fas fa-image"></i></div>
+        </div>
+        <div class="pe-preview-body">
+          <div class="pe-preview-name" id="pePreviewName">{{ product.name }}</div>
+          <div class="pe-preview-brand" id="pePreviewBrand">{{ product.brand or '' }}</div>
+          <div id="pePreviewVariantPills" class="pe-preview-pills"></div>
+          <div class="pe-preview-pricing" id="pePreviewPricing"></div>
+          <div class="pe-preview-stock" id="pePreviewStock"></div>
+        </div>
+      </div>
+      {% endif %}
+
+      {# Etiketat — 7 labels #}
+      <div class="pe-card pe-card-side">
+        <h3 class="pe-card-title">Etiketat</h3>
+        <div class="pe-labels-list">
+          <label class="pe-label-item">
+            <input type="checkbox" id="peBestSeller"
+                   {% if product and product.is_best_seller %}checked{% endif %}
+                   onchange="PEditor.onFieldChange()">
+            <span class="pe-label-box">Më i shituri</span>
+          </label>
+          <label class="pe-label-item">
+            <input type="checkbox" id="pePharmChoice"
+                   {% if product and product.is_pharmacist_choice %}checked{% endif %}
+                   onchange="PEditor.onFieldChange()">
+            <span class="pe-label-box">Zgjedhja e farmacistit</span>
+          </label>
+          <label class="pe-label-item">
+            <input type="checkbox" id="peFeatured"
+                   {% if product and product.featured %}checked{% endif %}
+                   onchange="PEditor.onFieldChange()">
+            <span class="pe-label-box">I veçuar</span>
+          </label>
+          <label class="pe-label-item">
+            <input type="checkbox" id="peLimited"
+                   {% if product and product.is_limited %}checked{% endif %}
+                   onchange="PEditor.onFieldChange()">
+            <span class="pe-label-box">I kufizuar</span>
+          </label>
+          <label class="pe-label-item">
+            <input type="checkbox" id="peNew"
+                   {% if product and product.is_new %}checked{% endif %}
+                   onchange="PEditor.onFieldChange()">
+            <span class="pe-label-box">Risi</span>
+          </label>
+          <label class="pe-label-item">
+            <input type="checkbox" id="peOnSale"
+                   {% if product and product.is_on_sale %}checked{% endif %}
+                   onchange="PEditor.onFieldChange()">
+            <span class="pe-label-box">Ofertë</span>
+          </label>
+          <label class="pe-label-item">
+            <input type="checkbox" id="peBundle"
+                   {% if product and product.is_bundle %}checked{% endif %}
+                   onchange="PEditor.onFieldChange()">
+            <span class="pe-label-box">Set / Paketë</span>
+          </label>
+        </div>
+      </div>
+
+    </div>{# /pe-col-side #}
+  </div>{# /pe-two-col #}
+</div>{# /panel-informacioni #}
+
+
+{# ─── VARIANTET ─────────────────────────────────────────────────────────── #}
+<div class="pe-panel pe-panel-hidden" id="panel-variantet" role="tabpanel">
+  <div class="pe-col-full">
+
+    {# No-variants empty state #}
+    <div class="pe-card pe-empty-state" id="peNoVariantsMsg">
+      <div class="pe-empty-icon"><i class="fas fa-layer-group"></i></div>
+      <div class="pe-empty-title">Ky produkt nuk ka variante</div>
+      <div class="pe-empty-desc">
+        Shto opsione si <strong>Madhësia</strong>, <strong>Ngjyra</strong> ose <strong>Vëllimi</strong>
+        për të krijuar variante të ndryshme.
+      </div>
+      <button class="pe-btn-primary" onclick="PEditor.setVariantMode(true);PEditor.Variants.addInlineOption()">
+        <i class="fas fa-plus"></i> Shto variantin e parë
+      </button>
+    </div>
+
+    {# Variants editor (shown when has variants) #}
+    <div id="peVariantsEditor" style="display:none">
+
+      {# Inline option editor — replaces modal #}
+      <div class="pe-card">
+        <h3 class="pe-card-title">Opsionet e varianteve</h3>
+        <div class="pe-og-inline-header">
+          <span class="pe-og-col-label">Lloji i variantit</span>
+          <span class="pe-og-col-values">Vlerat</span>
+          <span class="pe-og-col-unit">Njësia</span>
+          <span class="pe-og-col-del"></span>
+        </div>
+        <div id="peOptionGroups"></div>
+        <button class="pe-add-link" id="peAddOptionBtn" onclick="PEditor.Variants.addInlineOption()">
+          <i class="fas fa-plus"></i> Shto opsion tjetër
+        </button>
+      </div>
+
+      {# Combination matrix — shown when 2+ dimensions with values #}
+      <div class="pe-card" id="peCombinationCard" style="display:none">
+        <h3 class="pe-card-title">Kombinimet e disponueshme</h3>
+        <p class="pe-muted-text" style="margin-bottom:.75rem">
+          Zgjidh cilat kombinime ekzistojnë si variante të veçanta.
+        </p>
+        <div id="peCombinationMatrix"></div>
+      </div>
+
+      {# Variants table #}
+      <div class="pe-card" id="peVariantTableCard">
+        <div class="pe-card-title-row">
+          <h3 class="pe-card-title" style="margin:0">
+            Variantet <span class="pe-tab-count" id="peVtCount">0</span>
+          </h3>
+        </div>
+        <div id="peVtEmpty" class="pe-vt-empty" style="display:none">
+          <i class="fas fa-cube"></i>
+          <span>Nuk ka kombinime aktive. Shto vlera te opsioneve.</span>
+        </div>
+        <div class="pe-vt-wrap" id="peVtTableWrap">
+          <table class="pe-vt-table">
+            <thead>
+              <tr>
+                <th class="col-drag"></th>
+                <th class="col-check"><input type="checkbox" id="peVtSelectAll" onchange="PEditor.Variants.toggleSelectAll(this)"></th>
+                <th class="col-thumb"></th>
+                <th class="col-name">Varianti</th>
+                <th class="col-sku">SKU</th>
+                <th class="col-barcode">Barkodi</th>
+                <th class="col-price">Çmimi</th>
+                <th class="col-disc">Zbritja</th>
+                <th class="col-stock">Stoku</th>
+                <th class="col-actions"></th>
+              </tr>
+            </thead>
+            <tbody id="peVariantTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>{# /peVariantsEditor #}
+
+  </div>
+</div>{# /panel-variantet #}
+
+
+{# ─── FOTOGRAFITË ────────────────────────────────────────────────────────── #}
+<div class="pe-panel pe-panel-hidden" id="panel-fotografite" role="tabpanel">
+  <div class="pe-two-col pe-two-col-gallery">
+
+    {# LEFT: gallery #}
+    <div class="pe-col-main">
+      <div class="pe-card">
+        <div class="pe-gallery-header">
+          <h3 class="pe-card-title" style="margin:0">Fotografitë e produktit</h3>
+          {# Always-visible upload bar #}
+          <div class="pe-gallery-upload-bar" id="peGalleryUploadBar">
+          <label class="pe-btn-primary pe-btn-sm pe-upload-label" id="peUploadLabel" for="fileInput-product">
+              <i class="fas fa-cloud-upload-alt"></i> Shto foto
+            </label>
+            <button class="pe-btn-secondary pe-btn-sm" onclick="PEditor.Gallery.showUrlImport()">
+              <i class="fas fa-link"></i> URL
+            </button>
+          </div>
+        </div>
+
+        {# Navigation pills: Të gjitha / Të përbashkëta / per-variant #}
+        <div class="pe-gallery-filter-row" id="peGalleryFilterRow">
+          <div class="pe-filter-pills" id="peGalleryFilterPills">
+            <button class="pe-filter-pill active" data-panel="product" onclick="PEditor.Gallery.switchTab('product',this)">
+              Të gjitha <span class="pe-pill-count" id="gpcount-product"></span>
+            </button>
+            <button class="pe-filter-pill" data-panel="shared" onclick="PEditor.Gallery.switchTab('shared',this)" id="gpill-shared" style="display:none">
+              Të përbashkëta <span class="pe-pill-count" id="gpcount-shared"></span>
+            </button>
+          </div>
+        </div>
+
+        {# Gallery panels #}
+        <div id="peGalleryPanels">
+          <div class="pe-gpanel active" id="gpanel-product">
+            <div class="pe-gallery-dropzone" id="peGalleryDropzone"
+                 ondragover="event.preventDefault();this.classList.add('dragover')"
+                 ondragleave="this.classList.remove('dragover')"
+                 ondrop="PEditor.Gallery.onDrop(event,'product');this.classList.remove('dragover')">
+              <i class="fas fa-cloud-upload-alt"></i>
+              <div class="pe-dz-title">Tërhiq fotografitë këtu ose kliko</div>
+              <div class="pe-dz-sub">PNG, JPG, WebP — max 10 MB secila</div>
+              <label class="pe-btn-primary pe-btn-sm" for="fileInput-product" style="margin-top:.5rem;cursor:pointer">
+                <i class="fas fa-cloud-upload-alt"></i> Zgjidh foto
+              </label>
+              <input type="file" id="fileInput-product" accept="image/*" multiple style="display:none"
+                     onchange="PEditor.Gallery.onFileSelect(event,'product')">
+            </div>
+            <div class="pe-gallery-grid" id="gallery-product" style="display:none"></div>
+          </div>
+        </div>
+
+        <div class="pe-gallery-count-bar" id="peGalleryActions" style="display:none">
+          <span class="pe-gallery-count" id="peGalleryCount"></span>
+        </div>
+
+        <div class="pe-upload-progress" id="progress-product"></div>
+      </div>
+    </div>
+
+    {# RIGHT: photo detail #}
+    <div class="pe-col-side">
+      <div class="pe-card pe-gallery-detail" id="peGalleryDetailCard" hidden style="position:sticky;top:calc(var(--pe-header-h) + 1rem)">
+        <h3 class="pe-card-title">Detajet e fotos</h3>
+        <div id="peDetailEmpty" class="pe-detail-empty">
+          <i class="fas fa-mouse-pointer"></i>
+          <span>Kliko një foto për të parë detajet</span>
+        </div>
+        <div id="peDetailPanel" style="display:none">
+          <div class="pe-detail-preview">
+            <img id="peDetailImg" src="" alt="">
+          </div>
+          <div class="pe-detail-meta" id="peDetailMeta"></div>
+          <div class="pe-field">
+            <label class="pe-label" for="peDetailAlt">Teksti alternativ (alt)</label>
+            <input type="text" id="peDetailAlt" class="pe-input"
+                   placeholder="Përshkruaj imazhin…"
+                   onchange="PEditor.Gallery.onAltChange(this.value)">
+          </div>
+          <div class="pe-detail-actions">
+            <button class="pe-btn-primary pe-btn-sm pe-btn-full" onclick="PEditor.Gallery.setMainImage()" id="peSetMainBtn">
+              <i class="fas fa-star"></i> Vendos si kryesore
+            </button>
+            <div class="pe-detail-secondary-actions">
+              <button class="pe-btn-secondary pe-btn-sm" onclick="PEditor.Gallery.replaceImage()">
+                <i class="fas fa-sync-alt"></i> Zëvendëso
+              </button>
+              <button class="pe-btn-danger pe-btn-sm" onclick="PEditor.Gallery.confirmRemove()">
+                <i class="fas fa-trash"></i> Hiq
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>{# /panel-fotografite #}
+
+
+{# ─── KARAKTERISTIKAT ────────────────────────────────────────────────────── #}
+<div class="pe-panel pe-panel-hidden" id="panel-karakteristikat" role="tabpanel">
+  <div class="pe-two-col">
+
+    <div class="pe-col-main">
+      <div class="pe-card">
+        <div class="pe-attrs-header">
+          <h3 class="pe-card-title" style="margin:0">Karakteristikat e produktit</h3>
+          <span class="pe-auto-badge" id="peAttrGroupLabel">Përcaktohet automatikisht</span>
+        </div>
+        <div id="peAttrsFields">
+          <div class="pe-attrs-empty">
+            <i class="fas fa-sliders-h"></i>
+            <span>Zgjidh kategorinë e produktit për të shfaqur karakteristikat përkatëse.</span>
+            <button type="button" class="pe-btn-secondary pe-btn-sm" onclick="PEditor.focusCategory()">Zgjidh kategorinë</button>
+          </div>
+        </div>
+        <details class="pe-advanced" id="peAttrAdvanced">
+          <summary>Cilësime të avancuara</summary>
+          <div class="pe-field">
+            <label class="pe-label" for="peAttrType">Grupi i karakteristikave</label>
+            <select id="peAttrType" class="pe-select" onchange="PEditor.onAttrTypeChange()">
+              <option value="">Automatik</option>
+            </select>
+            <span class="pe-helper">Ndryshojeni vetëm kur kategorizimi automatik nuk është i saktë.</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="pe-col-side">
+      <div class="pe-card pe-card-side" id="peFiltersSidebar" hidden>
+        <h3 class="pe-card-title">Filtrat në dyqan</h3>
+        <div id="peFiltersContent">
+          <p class="pe-muted-text">Karakteristikat e plotësuara shfaqen si filtra.</p>
+        </div>
+      </div>
+      <div class="pe-card pe-card-side pe-card-warn" id="peVerifCard" style="display:none">
+        <div class="pe-card-warn-title"><i class="fas fa-exclamation-circle"></i> Për verifikim</div>
+        <ul class="pe-verif-list" id="peVerifList"></ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+{# ─── PËRMBAJTJA ─────────────────────────────────────────────────────────── #}
+<div class="pe-panel pe-panel-hidden" id="panel-permbajtja" role="tabpanel">
+  <div class="pe-two-col">
+
+    <div class="pe-col-main">
+      <div class="pe-card">
+        <div class="pe-ctabs">
+          <button class="pe-ctab-btn active" data-ctab="desc" onclick="PEditor.switchContentTab('desc')">Përshkrimi</button>
+          <button class="pe-ctab-btn" data-ctab="usage" onclick="PEditor.switchContentTab('usage')">Përdorimi</button>
+          <button class="pe-ctab-btn" data-ctab="ingr" onclick="PEditor.switchContentTab('ingr')">Përbërësit kryesorë</button>
+          <button class="pe-ctab-btn" data-ctab="fullIngr" onclick="PEditor.switchContentTab('fullIngr')">Lista e plotë</button>
+        </div>
+        <div class="pe-ctab-panel" id="cpanel-desc">
+          <div class="pe-quill-wrap" id="qDesc"></div>
+          <textarea id="peDesc" hidden>{{ product.description if product else '' }}</textarea>
+        </div>
+        <div class="pe-ctab-panel pe-ctab-hidden" id="cpanel-usage">
+          <div class="pe-quill-wrap" id="qUsage"></div>
+          <textarea id="peUsage" hidden>{{ product.how_to_use if product else '' }}</textarea>
+        </div>
+        <div class="pe-ctab-panel pe-ctab-hidden" id="cpanel-ingr">
+          <div class="pe-quill-wrap" id="qIngr"></div>
+          <textarea id="peIngr" hidden>{{ product.key_ingredients if product else '' }}</textarea>
+        </div>
+        <div class="pe-ctab-panel pe-ctab-hidden" id="cpanel-fullIngr">
+          <p class="pe-helper">Ruani emrat INCI, drejtshkrimin, pikësimin dhe rendin origjinal të prodhuesit.</p>
+          <div class="pe-quill-wrap" id="qFullIngr"></div>
+          <textarea id="peFullIngr" hidden>{{ product.full_ingredients if product else '' }}</textarea>
+        </div>
+
+        <div class="pe-collapsible">
+          <button class="pe-collapsible-btn" onclick="PEditor.toggleSources()" aria-expanded="false" id="peSourcesToggle">
+            <span><i class="fas fa-link"></i> Burimet e verifikimit <small id="peSourcesCount"></small></span>
+            <i class="fas fa-chevron-down" id="peSourcesChevron"></i>
+          </button>
+          <div class="pe-collapsible-body" id="peSourcesBody" style="display:none">
+            <p class="pe-helper pe-source-help">Ruani lidhjet që keni përdorur për të verifikuar informacionin e produktit.</p>
+            <div id="peSourcesList"></div>
+            <button class="pe-add-link" onclick="PEditor.addSource()"><i class="fas fa-plus"></i> Shto burim</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pe-col-side">
+      <div class="pe-card pe-card-side" style="position:sticky;top:calc(var(--pe-header-h) + 1rem)">
+        <h3 class="pe-card-title">Pamja në dyqan</h3>
+        <div class="pe-content-preview-img-wrap">
+          <img id="peContentPreviewImg" src="" alt="" style="display:none">
+          <div id="peContentPreviewImgPh" class="pe-preview-img-ph"><i class="fas fa-image"></i></div>
+        </div>
+        <div id="peContentPreviewSections">
+          <div class="pe-content-preview-section">
+            <div class="pe-content-preview-section-title" onclick="PEditor.toggleContentSection('Desc')">
+              Përshkrimi <i class="fas fa-chevron-up" id="prevDescChevron"></i>
+            </div>
+            <div class="pe-content-preview-section-body" id="prevDescBody"></div>
+          </div>
+          <div class="pe-content-preview-section">
+            <div class="pe-content-preview-section-title" onclick="PEditor.toggleContentSection('Usage')">
+              Përdorimi <i class="fas fa-chevron-down" id="prevUsageChevron"></i>
+            </div>
+            <div class="pe-content-preview-section-body" id="prevUsageBody" style="display:none"></div>
+          </div>
+          <div class="pe-content-preview-section">
+            <div class="pe-content-preview-section-title" onclick="PEditor.toggleContentSection('Ingr')">
+              Përbërësit <i class="fas fa-chevron-down" id="prevIngrChevron"></i>
+            </div>
+            <div class="pe-content-preview-section-body" id="prevIngrBody" style="display:none"></div>
+          </div>
+          <div class="pe-content-preview-section">
+            <div class="pe-content-preview-section-title" onclick="PEditor.toggleContentSection('FullIngr')">
+              Lista e plotë <i class="fas fa-chevron-down" id="prevFullIngrChevron"></i>
+            </div>
+            <div class="pe-content-preview-section-body" id="prevFullIngrBody" style="display:none"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div>{# /pe-panels-wrap #}
+</div>{# /pe-wrap #}
+
+
+{# ══════════════════════════════════════════════════════════════════════════
+   MODALS
+══════════════════════════════════════════════════════════════════════════ #}
+<div class="pe-modal-overlay" id="peModalOverlay" onclick="PEditor.Modals.closeOnBackdrop(event)">
+
+  {# Gallery remove #}
+  <div class="pe-modal" id="modalGalleryRemove" hidden>
+    <div class="pe-modal-icon danger"><i class="fas fa-trash"></i></div>
+    <div class="pe-modal-title">Hiq nga galeria?</div>
+    <div class="pe-modal-body" id="modalGalleryRemoveBody">Ky veprim nuk mund të kthehej.</div>
+    <div class="pe-modal-actions">
+      <button class="pe-btn-secondary" onclick="PEditor.Modals.close()">Anulo</button>
+      <button class="pe-btn-danger filled" onclick="PEditor.Gallery.executeRemove()"><i class="fas fa-trash"></i> Hiq</button>
+    </div>
+  </div>
+
+  {# Gallery URL import #}
+  <div class="pe-modal" id="modalUrlImport" hidden>
+    <div class="pe-modal-title">Shto foto nga URL</div>
+    <div class="pe-modal-body">
+      <div class="pe-field">
+        <label class="pe-label" for="peUrlInput">URL e imazhit</label>
+        <input type="text" id="peUrlInput" class="pe-input" placeholder="https://example.com/foto.jpg">
+      </div>
+    </div>
+    <div class="pe-modal-actions">
+      <button class="pe-btn-secondary" onclick="PEditor.Modals.close()">Anulo</button>
+      <button class="pe-btn-primary" onclick="PEditor.Gallery.executeUrlImport()"><i class="fas fa-link"></i> Shto</button>
+    </div>
+  </div>
+
+  {# Variant remove #}
+  <div class="pe-modal" id="modalVariantRemove" hidden>
+    <div class="pe-modal-icon danger"><i class="fas fa-trash"></i></div>
+    <div class="pe-modal-title">Hiq variantin?</div>
+    <div class="pe-modal-body" id="modalVariantRemoveBody"></div>
+    <div class="pe-modal-actions">
+      <button class="pe-btn-secondary" onclick="PEditor.Modals.close()">Anulo</button>
+      <button class="pe-btn-danger filled" onclick="PEditor.Variants.executeRemove()"><i class="fas fa-trash"></i> Hiq</button>
+    </div>
+  </div>
+
+  {# Unsaved changes #}
+  <div class="pe-modal" id="modalUnsaved" hidden>
+    <div class="pe-modal-icon warning"><i class="fas fa-exclamation-triangle"></i></div>
+    <div class="pe-modal-title">Ke ndryshime të paruajtura</div>
+    <div class="pe-modal-body">A dëshiron të largohesh pa ruajtur ndryshimet?</div>
+    <div class="pe-modal-actions">
+      <button class="pe-btn-secondary" onclick="PEditor.Modals.close()">Qëndro</button>
+      <button class="pe-btn-danger" onclick="PEditor.confirmLeave()">Largohu pa ruajtur</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.6/Sortable.min.js"></script>
+<script src="{{ url_for('static', filename='js/product-attributes.js', v='4a.1') }}"></script>
+<script src="{{ url_for('static', filename='js/product-editor.js', v='4a.1') }}"></script>
+<script>
+PEditor.init({
+  productId:  {{ ('"' + product._id|string + '"') | safe if product else 'null' }},
+  saveUrl:    '{{ url_for("admin.save_product_v2", product_id=product._id|string) if product else url_for("admin.save_product_v2") }}',
+  uploadUrl:  '{{ url_for("admin.upload_image") }}',
+  csrfToken:  document.querySelector('meta[name="csrf-token"]').content,
+});
+</script>
+{% endblock %}

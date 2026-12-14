@@ -62,6 +62,9 @@
                                 value="{{ product.sku if product and product.sku else '' }}"
                                 placeholder="Psh: L0404, EUC-HYA-50 (kodi i brendshëm i produktit)">
                             <small class="helper-text"><i class="fas fa-info-circle"></i> Kodi unik për të gjetur produktin shpejt. Nuk shfaqet te blerësi.</small>
+                            <small id="sku-duplicate-warning" style="display:none;color:#f59e0b;font-weight:600;">
+                                ⚠ Ky SKU ekziston tek një produkt tjetër.
+                            </small>
                         </div>
 
                         <div class="form-group">
@@ -206,7 +209,7 @@
                                     ('best_seller', 'fas fa-fire', '#f59e0b', '#fef3c7', 'Më i Shituri'),
                                     ('pharmacist_choice', 'fas fa-user-md', '#059669', '#d1fae5', 'Zgjedhja e Farmacistit'),
                                     ('featured', 'fas fa-star', '#8b5cf6', '#ede9fe', 'Veçuar'),
-                                    ('new_arrival', 'fas fa-sparkles', '#0ea5e9', '#e0f2fe', 'I Ri'),
+                                    ('new_arrival', 'fas fa-sparkles', '#0ea5e9', '#e0f2fe', 'Risi'),
                                     ('limited', 'fas fa-clock', '#ef4444', '#fee2e2', 'I Kufizuar'),
                                     ('sale', 'fas fa-tag', '#ec4899', '#fce7f3', 'Ofertë'),
                                     ('set', 'fas fa-layer-group', '#0d9488', '#ccfbf1', 'Set / Paketë')
@@ -317,6 +320,12 @@
                             <label>Përbërësit Kryesorë (Key Ingredients)</label>
                             <div id="editor-key-ingredients"></div>
                             <input type="hidden" name="key_ingredients" id="key-ingredients-hidden">
+                        </div>
+                        <div class="form-group" style="margin-top:1rem">
+                            <label>Lista e plotë e përbërësve</label>
+                            <div id="editor-full-ingredients"></div>
+                            <input type="hidden" name="full_ingredients" id="full-ingredients-hidden">
+                            <small class="helper-text">Kopjoni listën origjinale INCI pa ndryshuar rendin ose drejtshkrimin.</small>
                         </div>
                     </div>
                 </div>
@@ -1094,16 +1103,19 @@
     const descContent = {{ (product.description if product and product.description else '') | tojson }};
     const howContent  = {{ (product.how_to_use if product and product.how_to_use else '') | tojson }};
     const ingContent  = {{ (product.key_ingredients if product and product.key_ingredients else '') | tojson }};
+    const fullIngContent = {{ (product.full_ingredients if product and product.full_ingredients else '') | tojson }};
 
     const qDesc = makeEditor('editor-description', 'description-hidden', descContent);
     const qHow  = makeEditor('editor-how-to-use',  'how-to-use-hidden',  howContent);
     const qIng  = makeEditor('editor-key-ingredients', 'key-ingredients-hidden', ingContent);
+    const qFullIng = makeEditor('editor-full-ingredients', 'full-ingredients-hidden', fullIngContent);
 
     // On submit, copy Quill HTML to hidden inputs
     document.querySelector('.premium-product-form').addEventListener('submit', function() {
         document.getElementById('description-hidden').value   = qDesc.root.innerHTML;
         document.getElementById('how-to-use-hidden').value    = qHow.root.innerHTML;
         document.getElementById('key-ingredients-hidden').value = qIng.root.innerHTML;
+        document.getElementById('full-ingredients-hidden').value = qFullIng.root.innerHTML;
     });
 })();
 </script>
@@ -1591,6 +1603,54 @@ _pf.addEventListener('submit', function() {
     }
 });
 
+// ── SKU duplicate check ───────────────────────────────────────────────────────
+(function() {
+    const skuInput = document.getElementById('sku');
+    const skuWarn  = document.getElementById('sku-duplicate-warning');
+    const productId = "{{ product._id | string if product and product._id else '' }}";
+    if (!skuInput || !skuWarn) return;
+    let _skuTimer = null;
+    skuInput.addEventListener('blur', function() {
+        clearTimeout(_skuTimer);
+        _skuTimer = setTimeout(async function() {
+            const sku = skuInput.value.trim();
+            if (!sku) { skuWarn.style.display = 'none'; return; }
+            try {
+                const params = new URLSearchParams({ sku });
+                if (productId) params.set('exclude_id', productId);
+                const res = await fetch('/admin/check_sku?' + params.toString());
+                const data = await res.json();
+                skuWarn.style.display = data.duplicate ? 'block' : 'none';
+            } catch(e) { /* network error — silent */ }
+        }, 400);
+    });
+    skuInput.addEventListener('input', function() {
+        skuWarn.style.display = 'none';
+    });
+})();
+
+// Block submit while uploads are in flight; prevent double-submit
+let _formSubmitting = false;
+_pf.addEventListener('submit', function(e) {
+    if (_uploadInProgress > 0) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        showToast('Ju lutemi prisni të përfundojë ngarkimi i imazhit para se të ruani.', 'warning');
+        return;
+    }
+    if (_formSubmitting) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+    }
+    _formSubmitting = true;
+    const submitBtn = _pf.querySelector('.btn-submit-premium');
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Duke ruajtur…';
+    }
+}, true);
+
 // ── Label Badges ─────────────────────────────────────────────────────────────
 const activeLabels = new Set(
     (() => { try { return JSON.parse({{ (product.labels if product and product.labels else []) | tojson | safe }}); } catch(e) { return []; } })()
@@ -1637,19 +1697,16 @@ syncLabels();
 </style>
 
 <script>
-/* ── R2 direct upload helpers ───────────────────────────────────────── */
-const _WORKER_URL    = "{{ worker_url }}";
-const _WORKER_SECRET = "{{ worker_secret }}";
-const _USE_WORKER    = !!_WORKER_URL;
-const _R2_UPLOAD_URL = _USE_WORKER ? _WORKER_URL : "{{ url_for('admin.upload_image') }}";
+/* ── R2 secure server-side upload helpers ───────────────────────────── */
+const _R2_UPLOAD_URL = "{{ url_for('admin.upload_image_secure') }}";
+
+// Counter tracking how many uploads are currently in flight.
+// Form submission is blocked until all uploads finish.
+let _uploadInProgress = 0;
 
 function _buildFetchOpts(fd) {
     const opts = { method: 'POST', body: fd };
-    if (_USE_WORKER) {
-        opts.headers = { 'Authorization': 'Bearer ' + _WORKER_SECRET };
-    } else {
-        fd.append('csrf_token', document.querySelector('input[name=csrf_token]').value);
-    }
+    fd.append('csrf_token', document.querySelector('input[name=csrf_token]').value);
     return opts;
 }
 
@@ -1661,8 +1718,10 @@ async function r2DoUpload(input, fieldId, type) {
     if (!input.files.length) return;
     const btn = input.previousElementSibling;
     const urlField = document.getElementById(fieldId);
+    const prevUrl = urlField.value;
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Duke ngarkuar…';
+    _uploadInProgress++;
     try {
         const fd = new FormData();
         fd.append('file', input.files[0]);
@@ -1674,9 +1733,14 @@ async function r2DoUpload(input, fieldId, type) {
             urlField.dispatchEvent(new Event('input'));
         } else {
             showToast('Gabim: ' + (data.error || 'E panjohur'), 'danger');
+            // Keep existing URL on failure — do not clear it
         }
-    } catch(e) { showToast('Gabim gjatë ngarkimit.', 'danger'); }
+    } catch(e) {
+        showToast('Gabim gjatë ngarkimit.', 'danger');
+        // Keep existing URL on failure — do not clear it
+    }
     finally {
+        _uploadInProgress--;
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-upload"></i> Ngarko';
         input.value = '';
@@ -1688,6 +1752,7 @@ async function r2DoUploadAppend(input, fieldId, type) {
     const btn = input.previousElementSibling;
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Duke ngarkuar…';
+    _uploadInProgress++;
     try {
         const fd = new FormData();
         fd.append('file', input.files[0]);
@@ -1701,8 +1766,11 @@ async function r2DoUploadAppend(input, fieldId, type) {
         } else {
             showToast('Gabim: ' + (data.error || 'E panjohur'), 'danger');
         }
-    } catch(e) { showToast('Gabim gjatë ngarkimit.', 'danger'); }
+    } catch(e) {
+        showToast('Gabim gjatë ngarkimit.', 'danger');
+    }
     finally {
+        _uploadInProgress--;
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-upload"></i> Ngarko';
         input.value = '';
@@ -1729,6 +1797,7 @@ async function r2DoUploadVariant(input, gi, vi, ii) {
     const lines = row ? row.querySelectorAll('.img-line') : [];
     const btn = lines[ii] ? lines[ii].querySelector('.btn-r2-upload-sm') : null;
     if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; }
+    _uploadInProgress++;
     try {
         const fd = new FormData();
         fd.append('file', input.files[0]);
@@ -1741,8 +1810,11 @@ async function r2DoUploadVariant(input, gi, vi, ii) {
         } else {
             showToast('Gabim: ' + (data.error || 'E panjohur'), 'danger');
         }
-    } catch(e) { showToast('Gabim gjatë ngarkimit.', 'danger'); }
+    } catch(e) {
+        showToast('Gabim gjatë ngarkimit.', 'danger');
+    }
     finally {
+        _uploadInProgress--;
         if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-upload"></i>'; }
         input.value = '';
     }
