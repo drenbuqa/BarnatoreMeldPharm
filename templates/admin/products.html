@@ -4,8 +4,8 @@
 {% block page_title %}Produktet{% endblock %}
 
 {% block page_action %}
-<a href="{{ url_for('admin.new_product') }}" class="topbar-btn show-on-mobile-only">
-    <i class="fas fa-plus"></i> Produkt i Ri
+<a href="{{ url_for('admin.new_product_v2', next=request.full_path) }}" class="topbar-btn show-on-mobile-only">
+    <i class="fas fa-plus"></i> Regjistro produkt
 </a>
 {% endblock %}
 
@@ -293,8 +293,8 @@ tr.row-saved-flash { animation: row-saved 2.2s ease forwards; }
             <a href="{{ url_for('admin.deleted_products') }}" class="pf-chip" style="text-decoration:none;color:#dc2626;border-color:#fecaca;background:#fff;" title="Produktet e fshira">
                 <i class="fas fa-trash-alt"></i><span class="hide-on-mobile"> Të Fshira</span>
             </a>
-            <a href="{{ url_for('admin.new_product') }}" class="topbar-btn pf-new-btn hide-on-mobile">
-                <i class="fas fa-plus"></i> Produkt i Ri
+            <a href="{{ url_for('admin.new_product_v2', next=request.full_path) }}" class="topbar-btn pf-new-btn hide-on-mobile">
+                <i class="fas fa-plus"></i> Regjistro produkt
             </a>
         </div>
     </div>
@@ -393,7 +393,7 @@ tr.row-saved-flash { animation: row-saved 2.2s ease forwards; }
                     </td>
                     <td onclick="event.stopPropagation();">
                         <div class="prod-actions">
-                            <a href="{{ url_for('admin.edit_product', product_id=product._id, next=request.url) }}"
+                            <a href="{{ url_for('admin.edit_product_v2', product_id=product._id, next=request.full_path ~ '#prod-' ~ product._id|string) }}"
                                class="prod-act-btn" title="Ndrysho">
                                 <i class="fas fa-pen"></i>
                             </a>
@@ -418,7 +418,7 @@ tr.row-saved-flash { animation: row-saved 2.2s ease forwards; }
                             {% if any_filter %}
                             <a href="{{ url_for('admin.products_page') }}" class="adm-empty-action secondary"><i class="fas fa-times"></i> Hiq filtrat</a>
                             {% else %}
-                            <a href="{{ url_for('admin.add_product') }}" class="adm-empty-action"><i class="fas fa-plus"></i> Shto Produkt</a>
+                            <a href="{{ url_for('admin.new_product_v2', next=request.full_path) }}" class="adm-empty-action"><i class="fas fa-plus"></i> Regjistro produkt</a>
                             {% endif %}
                         </div>
                     </td>

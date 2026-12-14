@@ -56,17 +56,9 @@
                 {% endif %}
             </a>
             <a href="{{ url_for('admin.products_page') }}"
-               class="sidebar-nav-item {% if request.endpoint == 'admin.products_page' %}active{% endif %}">
+               class="sidebar-nav-item {% if request.endpoint in ('admin.products_page', 'admin.new_product', 'admin.edit_product', 'admin.new_product_v2', 'admin.edit_product_v2') %}active{% endif %}">
                 <i class="fas fa-box"></i>
                 <span>Produktet</span>
-            </a>
-            {# DEV: Phase 3A new editor link — remove before production merge #}
-            <a href="{{ url_for('admin.new_product_v2') }}"
-               class="sidebar-nav-item {% if request.endpoint in ('admin.new_product_v2','admin.edit_product_v2') %}active{% endif %}"
-               style="background:rgba(79,93,78,0.12);border-left:3px solid #4F5D4E;border-radius:8px;margin:0 0.5rem 0 0.5rem;padding-left:calc(1rem - 3px);"
-               title="Redaktori i ri (Phase 3A dev)">
-                <i class="fas fa-flask" style="color:#4F5D4E"></i>
-                <span style="color:#4F5D4E;font-weight:800;">Editori i Ri</span>
             </a>
             <a href="{{ url_for('admin.offers_list') }}"
                class="sidebar-nav-item {% if request.endpoint in ('admin.offers_list', 'admin.bulk_offers') %}active{% endif %}">

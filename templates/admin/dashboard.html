@@ -246,7 +246,7 @@
         </div>
         {% if analytics.most_ordered %}
         {% for p in analytics.most_ordered %}
-        <a class="db-prod-row" href="{{ url_for('admin.edit_product', product_id=p._id) }}">
+        <a class="db-prod-row" href="{{ url_for('admin.edit_product_v2', product_id=p._id, next=url_for('admin.dashboard')) }}">
             <span class="db-prod-rank">{{ loop.index }}</span>
             <img src="{{ p.image_url }}" alt="" class="db-prod-img" onerror="this.src='/static/img/placeholder.png'">
             <div style="flex:1; min-width:0;">
@@ -272,7 +272,7 @@
         </div>
         {% if analytics.most_liked %}
         {% for p in analytics.most_liked %}
-        <a class="db-prod-row" href="{{ url_for('admin.edit_product', product_id=p._id) }}">
+        <a class="db-prod-row" href="{{ url_for('admin.edit_product_v2', product_id=p._id, next=url_for('admin.dashboard')) }}">
             <span class="db-prod-rank">{{ loop.index }}</span>
             <img src="{{ p.image_url }}" alt="" class="db-prod-img" onerror="this.src='/static/img/placeholder.png'">
             <div style="flex:1; min-width:0;">
@@ -298,7 +298,7 @@
         </div>
         {% if analytics.out_of_stock %}
         {% for p in analytics.out_of_stock %}
-        <a class="db-stock-row" href="{{ url_for('admin.edit_product', product_id=p._id) }}">
+        <a class="db-stock-row" href="{{ url_for('admin.edit_product_v2', product_id=p._id, next=url_for('admin.dashboard')) }}">
             <span class="db-stock-dot"></span>
             <span class="db-stock-name">{{ p.name }}</span>
             <i class="fas fa-chevron-right" style="font-size:0.65rem;color:#fca5a5;flex-shrink:0;margin-left:auto;"></i>

@@ -446,7 +446,10 @@ const PEditor = (() => {
       product_type: document.getElementById('peProductTypeInfo')?.value || '',
     };
     sessionStorage.setItem('pe_duplicate', JSON.stringify(data));
-    window.location.href = '/admin/product/new-v2?duplicate=1';
+    const target = new URL('/admin/product/new-v2', window.location.origin);
+    target.searchParams.set('duplicate', '1');
+    target.searchParams.set('next', _cfg.returnUrl || '/admin/products');
+    window.location.href = target.pathname + target.search;
   }
 
   function deleteProduct() {
@@ -460,10 +463,13 @@ const PEditor = (() => {
     }
   }
 
-  function cancel() {
-    if (_dirty) { Modals.open('modalUnsaved'); } else { window.location.href = '/admin/products'; }
+  function _returnToProducts() {
+    window.location.href = _cfg.returnUrl || '/admin/products';
   }
-  function confirmLeave() { Modals.close(); window.location.href = '/admin/products'; }
+  function cancel() {
+    if (_dirty) { Modals.open('modalUnsaved'); } else { _returnToProducts(); }
+  }
+  function confirmLeave() { _dirty = false; Modals.close(); _returnToProducts(); }
 
   /* ── Save ───────────────────────────────────────────────────────────── */
   function save() {
@@ -490,7 +496,7 @@ const PEditor = (() => {
         _dirty = false;
         Toasts.show('Produkti u ruajt me sukses!', 'success');
         if (data.product_id && !_cfg.productId) {
-          setTimeout(() => { window.location.href = `/admin/product/edit-v2/${data.product_id}`; }, 800);
+          setTimeout(() => { window.location.href = data.redirect_url || `/admin/product/edit-v2/${data.product_id}`; }, 800);
         } else {
           if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-save"></i> Ruaj ndryshimet'; }
         }
@@ -555,6 +561,7 @@ const PEditor = (() => {
       is_on_sale:           document.getElementById('peOnSale')?.checked || false,
       is_bundle:            document.getElementById('peBundle')?.checked || false,
       variant_group:        document.getElementById('peVariantGroup')?.value || '',
+      return_url:           _cfg.returnUrl || '/admin/products',
     };
   }
 

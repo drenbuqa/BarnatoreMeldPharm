@@ -4,7 +4,7 @@
 {% block page_action %}{% endblock %}
 
 {% block admin_content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/segments/product-editor.css', v='4a.1') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/segments/product-editor.css', v='4a.2') }}">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.snow.min.css">
 <style>
 .admin-main>.admin-topbar{display:none!important}
@@ -28,9 +28,9 @@
     <div class="pe-title-row">
       <div class="pe-title-left">
         <div class="pe-title-name-row">
-          <a class="pe-back-btn" href="{{ url_for('admin.products_page') }}" title="Kthehu te produktet">
+          <button type="button" class="pe-back-btn" onclick="PEditor.cancel()" title="Kthehu te produktet">
             <i class="fas fa-arrow-left"></i>
-          </a>
+          </button>
           <h1 class="pe-title" id="peHeaderName">{% if product %}{{ product.name }}{% else %}Produkt i ri{% endif %}</h1>
           <span class="pe-status-pill {% if product %}published{% else %}unsaved{% endif %}" id="peStatusPill">
             {% if product %}Publikuar{% else %}I paruajtur{% endif %}
@@ -751,12 +751,13 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.6/Sortable.min.js"></script>
 <script src="{{ url_for('static', filename='js/product-attributes.js', v='4a.1') }}"></script>
-<script src="{{ url_for('static', filename='js/product-editor.js', v='4a.1') }}"></script>
+<script src="{{ url_for('static', filename='js/product-editor.js', v='4a.2') }}"></script>
 <script>
 PEditor.init({
   productId:  {{ ('"' + product._id|string + '"') | safe if product else 'null' }},
   saveUrl:    '{{ url_for("admin.save_product_v2", product_id=product._id|string) if product else url_for("admin.save_product_v2") }}',
   uploadUrl:  '{{ url_for("admin.upload_image") }}',
+  returnUrl:  {{ return_url | tojson }},
   csrfToken:  document.querySelector('meta[name="csrf-token"]').content,
 });
 </script>

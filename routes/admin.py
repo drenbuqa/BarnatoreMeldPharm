@@ -798,6 +798,10 @@ def _try_import(url: str) -> tuple[str | None, str | None]:
 @login_required
 @admin_required
 def new_product():
+    # Normal product registration uses the unified editor. The legacy form is
+    # intentionally retained as an explicit, non-navigational rollback path.
+    if request.method == 'GET' and request.args.get('legacy') != '1':
+        return redirect(url_for('admin.new_product_v2', next=request.args.get('next', '')))
     if request.method == 'POST':
         main_img_raw = request.form.get('image_url', '').strip()
         additional_str = request.form.get('additional_images', '')
@@ -837,6 +841,14 @@ def new_product():
 @login_required
 @admin_required
 def edit_product(product_id):
+    # Keep old bookmarks safe while ensuring normal traffic uses the unified
+    # editor. Add ?legacy=1 only for a controlled rollback investigation.
+    if request.method == 'GET' and request.args.get('legacy') != '1':
+        return redirect(url_for(
+            'admin.edit_product_v2',
+            product_id=product_id,
+            next=request.args.get('next', ''),
+        ))
     if not _validate_object_id(product_id):
         flash('Produkti nuk ekziston.', 'danger')
         return redirect(url_for('admin.dashboard'))
@@ -2606,15 +2618,26 @@ def upload_image_secure():
 
 
 
-# ── NEW PRODUCT EDITOR V2 (feature branch — disabled by default) ──────────────
-# Access at /admin/product/new-v2 and /admin/product/edit-v2/<id>
-# The legacy editor remains fully functional at /admin/product/new and /admin/product/edit/<id>
+# ── UNIFIED PRODUCT EDITOR ────────────────────────────────────────────────────
+# Normal create/edit entry points use these routes. The legacy editor remains
+# available only through /product/new?legacy=1 and /product/edit/<id>?legacy=1.
+
+def _safe_admin_return_url(value, fallback=None):
+    """Allow only local admin return targets; never emit an open redirect."""
+    from urllib.parse import urlparse
+    fallback = fallback or url_for('admin.products_page')
+    if not value:
+        return fallback
+    parsed = urlparse(value)
+    if parsed.scheme or parsed.netloc or not parsed.path.startswith('/admin'):
+        return fallback
+    return value
 
 @admin.route('/product/new-v2', methods=['GET'])
 @login_required
 @admin_required
 def new_product_v2():
-    """New product editor — Phase 3A development route."""
+    """Unified product editor in registration mode."""
     brands = sorted({
         b.strip() for b in
         mongo.db.products.distinct('brand', {'is_deleted': {'$ne': True}})
@@ -2625,6 +2648,7 @@ def new_product_v2():
         product=None,
         categories=CATEGORIES,
         brands=brands,
+        return_url=_safe_admin_return_url(request.args.get('next')),
     )
 
 
@@ -2632,7 +2656,7 @@ def new_product_v2():
 @login_required
 @admin_required
 def edit_product_v2(product_id):
-    """Edit product — Phase 3A development route."""
+    """Unified product editor in editing mode."""
     if not _validate_object_id(product_id):
         flash('Produkti nuk ekziston.', 'danger')
         return redirect(url_for('admin.products_page'))
@@ -2651,6 +2675,7 @@ def edit_product_v2(product_id):
         product=product,
         categories=CATEGORIES,
         brands=brands,
+        return_url=_safe_admin_return_url(request.args.get('next')),
     )
 
 
@@ -2806,8 +2831,10 @@ def save_product_v2(product_id=None):
         doc.update(update)
         result = mongo.db.products.insert_one(doc)
         new_id = str(result.inserted_id)
+        return_to = _safe_admin_return_url(payload.get('return_url'))
         return jsonify(ok=True, product_id=new_id,
-                       redirect_url=url_for('admin.edit_product_v2', product_id=new_id))
+                       redirect_url=url_for('admin.edit_product_v2', product_id=new_id,
+                                            next=return_to))
     else:
         # Edit: $set only the keys we know about; unknown fields are untouched
         mongo.db.products.update_one(
