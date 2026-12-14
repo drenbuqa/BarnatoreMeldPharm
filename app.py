@@ -34,9 +34,12 @@ limiter = Limiter(key_func=get_remote_address, default_limits=[], storage_uri="m
 from authlib.integrations.flask_client import OAuth
 oauth = OAuth()
 
-load_dotenv(override=True)
-# .env.local can override .env values without touching production credentials
-load_dotenv('.env.local', override=True)
+# Local dotenv files are a development convenience only. Production providers
+# such as Fly.io inject authoritative secrets into the process environment.
+# Never let a file from the Docker build context override those secrets.
+if not os.getenv('FLY_APP_NAME') and not os.getenv('RENDER'):
+    load_dotenv(override=False)
+    load_dotenv('.env.local', override=True)
 
 app = Flask(__name__)
 app.config['TEMPLATES_AUTO_RELOAD'] = True
