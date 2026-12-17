@@ -4,7 +4,7 @@
 {% block page_action %}{% endblock %}
 
 {% block admin_content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/segments/product-editor.css', v='4a.2') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/segments/product-editor.css', v='5c.3') }}">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.snow.min.css">
 <style>
 .admin-main>.admin-topbar{display:none!important}
@@ -15,6 +15,7 @@
 <script id="pe-product-data" type="application/json">{{ product | tojson if product else 'null' }}</script>
 <script id="pe-categories-data" type="application/json">{{ categories | tojson }}</script>
 <script id="pe-brands-data" type="application/json">{{ brands | tojson }}</script>
+<script id="pe-taxonomy-data" type="application/json">{{ product_taxonomy | tojson }}</script>
 
 <div class="pe-wrap" id="peWrap">
 
@@ -288,7 +289,7 @@
         <div class="pe-field">
           <label class="pe-label" for="peProductTypeInfo">Lloji i produktit</label>
           <select id="peProductTypeInfo" class="pe-select" onchange="PEditor.onProductTypeChange()"
-                  data-current="{{ product.product_type if product else '' }}" disabled>
+                  data-current="{{ (product.product_type_id or product.product_type) if product else '' }}" disabled>
             <option value="" disabled selected>Zgjidh fillimisht nënkategorinë</option>
           </select>
           <span class="pe-helper" id="peProductTypeStatus">Opsionet përshtaten automatikisht sipas kategorizimit.</span>
@@ -750,8 +751,8 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.6/Sortable.min.js"></script>
-<script src="{{ url_for('static', filename='js/product-attributes.js', v='4a.1') }}"></script>
-<script src="{{ url_for('static', filename='js/product-editor.js', v='4a.2') }}"></script>
+<script src="{{ url_for('static', filename='js/product-attributes.js', v='5c.3.1') }}"></script>
+<script src="{{ url_for('static', filename='js/product-editor.js', v='5c.3.1') }}"></script>
 <script>
 PEditor.init({
   productId:  {{ ('"' + product._id|string + '"') | safe if product else 'null' }},

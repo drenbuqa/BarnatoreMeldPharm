@@ -57,6 +57,7 @@ def _full_payload(**overrides):
         "category": "Dermokozmetikë",
         "subcategory": "Kujdesi për Fytyrën",
         "product_type": "Serum",
+        "product_type_id": "serum",
         "attribute_group": "",
         "has_variants": True,
         "size": "30 ml",
@@ -115,6 +116,10 @@ def test_normal_entry_points_use_unified_editor_and_legacy_is_controlled(admin_c
     unified = admin_client.get("/admin/product/new-v2?next=/admin/products?q=serum")
     assert unified.status_code == 200
     assert b'id="peWrap"' in unified.data
+    assert b'id="pe-taxonomy-data"' in unified.data
+    assert b'Kujdesi p\\u00ebr Fytyr\\u00ebn' in unified.data
+    assert b'"cleanser"' in unified.data
+    assert b'"customer_need"' in unified.data
     assert b"Editori i Ri" not in unified.data
     assert b"/admin/products?q=serum" in unified.data
 
@@ -184,7 +189,7 @@ def test_no_change_edit_preserves_full_existing_product(admin_client, editor_app
     after = mongo.db.products.find_one({"_id": product_id})
 
     preserved_fields = (
-        "name", "brand", "category", "subcategory", "product_type",
+        "name", "brand", "category", "subcategory", "product_type", "product_type_id",
         "size", "sku", "barcode", "price", "discount_price", "in_stock",
         "discount_from", "discount_until",
         "option_groups", "variants", "images", "image_alts", "variant_images",
@@ -204,3 +209,123 @@ def test_no_change_edit_preserves_full_existing_product(admin_client, editor_app
     assert detail.status_code == 200
     assert b"Integration Test Serum" in detail.data
     assert "Përshkrimi i produktit.".encode() in detail.data
+
+
+def test_discovery_approval_requires_dedicated_admin_action(admin_client, editor_app):
+    _app, mongo, _admin_id = editor_app
+    product_id = mongo.db.products.insert_one({
+        "name": "Integration Approval Product",
+        "category": "Dermokozmetikë",
+        "subcategory": "Kujdesi për Fytyrën",
+        "product_type": "Serum",
+        "product_type_id": "serum",
+        "price": 10.0,
+        "in_stock": True,
+        "is_deleted": False,
+        "_editor_integration_test": True,
+    }).inserted_id
+
+    bypass = admin_client.post(
+        f"/admin/product/save-v2/{product_id}",
+        json={**_full_payload(), "discovery_metadata": {
+            "status": "approved", "values": {"skin_type": ["E ndjeshme"]}
+        }},
+    )
+    assert bypass.status_code == 400
+    assert "discovery_metadata" not in mongo.db.products.find_one({"_id": product_id})
+
+    approved = admin_client.post(
+        f"/admin/product/{product_id}/discovery/approve",
+        json={"values": {"skin_type": ["E ndjeshme"]}},
+    )
+    assert approved.status_code == 200
+    stored = mongo.db.products.find_one({"_id": product_id})["discovery_metadata"]
+    assert stored["status"] == "approved"
+    assert stored["values"] == {"skin_type": ["E ndjeshme"]}
+    assert stored["approved_by"] == str(_admin_id)
+    assert stored["approved_at"]
+
+    invalid = admin_client.post(
+        f"/admin/product/{product_id}/discovery/approve",
+        json={"values": {"device_measurement": "Temperaturë"}},
+    )
+    assert invalid.status_code == 400
+
+
+def test_structured_measurements_validate_save_and_reopen(admin_client, editor_app):
+    _app, mongo, _admin_id = editor_app
+    payload = _full_payload(
+        name="Integration Supplement Measurement",
+        category="Suplemente & Vitamina",
+        subcategory="Suplemente",
+        product_type="Suplement ushqimor",
+        product_type_id="supplement",
+        attributes={
+            "strength_amount": {"amount": 500, "unit": "mg"},
+            "pack_quantity": {"amount": 30, "unit": "kapsula"},
+            "customer_need": ["supplement_immunity_support"],
+        },
+        has_variants=False,
+        variants=[],
+        option_groups=[],
+    )
+    response=admin_client.post("/admin/product/save-v2",json=payload)
+    assert response.status_code == 200
+    product_id=ObjectId(response.get_json()["product_id"])
+    mongo.db.products.update_one({"_id":product_id},{"$set":{"_editor_integration_test":True}})
+    saved=mongo.db.products.find_one({"_id":product_id})
+    assert saved["attributes"]["strength_amount"] == {"amount":500,"unit":"mg"}
+    assert saved["attributes"]["pack_quantity"] == {"amount":30,"unit":"kapsula"}
+    reopened=admin_client.get(f"/admin/product/edit-v2/{product_id}")
+    assert reopened.status_code == 200
+    assert b'&quot;amount&quot;: 500' not in reopened.data  # JSON remains script data, not raw form text.
+    detail=admin_client.get(f"/product/{product_id}")
+    assert detail.status_code == 200
+    assert b"500 mg" in detail.data
+    assert b"[object Object]" not in detail.data
+
+    invalid={**payload,"attributes":{"strength_amount":{"amount":500,"unit":"ml"}}}
+    rejected=admin_client.post(f"/admin/product/save-v2/{product_id}",json=invalid)
+    assert rejected.status_code == 400
+    assert rejected.get_json()["details"]["strength_amount"] == "invalid_unit"
+
+
+def test_unchanged_legacy_measurement_survives_but_changed_invalid_value_is_rejected(
+        admin_client,editor_app):
+    _app,mongo,_admin_id=editor_app
+    product_id=mongo.db.products.insert_one({
+        "name":"Legacy Measurement Product","brand":"Test Brand",
+        "category":"Dermokozmetikë","subcategory":"Kujdesi për Fytyrën",
+        "product_type":"Serum","product_type_id":"serum","price":10.0,"in_stock":True,
+        "attributes":{"strength_amount":"500 mg legacy","legacy_private_field":"KEEP"},
+        "is_deleted":False,"_editor_integration_test":True,
+    }).inserted_id
+    payload=_full_payload(name="Legacy Measurement Product",attributes={
+        "strength_amount":"500 mg legacy","legacy_private_field":"KEEP",
+    })
+    assert admin_client.post(f"/admin/product/save-v2/{product_id}",json=payload).status_code == 200
+    assert mongo.db.products.find_one({"_id":product_id})["attributes"] == {
+        "strength_amount":"500 mg legacy","legacy_private_field":"KEEP",
+    }
+    changed={**payload,"attributes":{"strength_amount":"bad new value","legacy_private_field":"KEEP"}}
+    assert admin_client.post(f"/admin/product/save-v2/{product_id}",json=changed).status_code == 400
+
+
+def test_identity_change_invalidates_previously_approved_discovery_metadata(
+        admin_client,editor_app):
+    _app,mongo,_admin_id=editor_app
+    product_id=mongo.db.products.insert_one({
+        "name":"Approval Invalidation Product","category":"Dermokozmetikë",
+        "subcategory":"Kujdesi për Fytyrën","product_type":"Serum",
+        "product_type_id":"serum","price":10.0,"in_stock":True,"is_deleted":False,
+        "discovery_metadata":{"status":"approved","values":{"skin_type":["E ndjeshme"]},
+                              "approved_by":str(_admin_id),"approved_at":datetime.utcnow()},
+        "_editor_integration_test":True,
+    }).inserted_id
+    payload=_full_payload(product_type="Pastrues",product_type_id="cleanser")
+    response=admin_client.post(f"/admin/product/save-v2/{product_id}",json=payload)
+    assert response.status_code == 200
+    stored=mongo.db.products.find_one({"_id":product_id})["discovery_metadata"]
+    assert stored["status"] == "suggested"
+    assert stored["invalidation_reason"] == "product_identity_changed"
+    assert stored["invalidated_at"]

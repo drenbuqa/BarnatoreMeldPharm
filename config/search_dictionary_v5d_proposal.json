@@ -1,0 +1,3051 @@
+{
+  "version": "5d-proposal-1",
+  "activation_status": "inactive",
+  "source": "Phase 5B.1 corrected taxonomy proposal",
+  "normalization": {
+    "diacritic_folding": "match_only",
+    "punctuation": "normalized_for_matching",
+    "display": "preserve_canonical",
+    "ambiguous_relations": "manual_approval_required"
+  },
+  "entry_groups": [
+    "brand",
+    "product_line_term",
+    "product_type",
+    "unit",
+    "need",
+    "common_misspelling"
+  ],
+  "entries": [
+    {
+      "kind": "brand",
+      "id": "brand_4u_pharma",
+      "canonical": "4U Pharma",
+      "aliases": [
+        "4U Pharma"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_acplast",
+      "canonical": "Acplast",
+      "aliases": [
+        "Acplast"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_adastra",
+      "canonical": "Adastra",
+      "aliases": [
+        "Adastra"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_advancis",
+      "canonical": "Advancis",
+      "aliases": [
+        "Advancis"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_agetis",
+      "canonical": "Agetis",
+      "aliases": [
+        "Agetis"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_aique",
+      "canonical": "Aique",
+      "aliases": [
+        "Aique"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_alemany",
+      "canonical": "Alemany",
+      "aliases": [
+        "ALEMANY",
+        "Alemany"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_alphamed",
+      "canonical": "Alphamed",
+      "aliases": [
+        "Alphamed"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_amalfi",
+      "canonical": "Amalfi",
+      "aliases": [
+        "Amalfi"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_amsal",
+      "canonical": "Amsal",
+      "aliases": [
+        "Amsal"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_arama",
+      "canonical": "Arama",
+      "aliases": [
+        "Arama"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_arko_pharma",
+      "canonical": "Arko Pharma",
+      "aliases": [
+        "Arko Pharma"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_armo_line",
+      "canonical": "Armo Line",
+      "aliases": [
+        "Armo Line"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_aronia_original",
+      "canonical": "Aronia Original",
+      "aliases": [
+        "Aronia Original"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_b_well",
+      "canonical": "B.Well",
+      "aliases": [
+        "B.Well"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_bebble",
+      "canonical": "Bebble",
+      "aliases": [
+        "Bebble"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_belupo",
+      "canonical": "Belupo",
+      "aliases": [
+        "Belupo"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_beopanax",
+      "canonical": "Beopanax",
+      "aliases": [
+        "Beopanax"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_bio_faktor",
+      "canonical": "Bio faktor",
+      "aliases": [
+        "Bio faktor"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_bioactive",
+      "canonical": "BioActive",
+      "aliases": [
+        "BioActive"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_biobalance",
+      "canonical": "Biobalance",
+      "aliases": [
+        "Biobalance"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_bioblas",
+      "canonical": "Bioblas",
+      "aliases": [
+        "Bioblas"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_biofarm",
+      "canonical": "Biofarm",
+      "aliases": [
+        "Biofarm"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_bion",
+      "canonical": "Bion",
+      "aliases": [
+        "Bion"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_bios_line",
+      "canonical": "Bios Line",
+      "aliases": [
+        "Bios Line"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_bioxcin",
+      "canonical": "Bioxcin",
+      "aliases": [
+        "Bioxcin"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_bioxsine",
+      "canonical": "Bioxsine",
+      "aliases": [
+        "Bioxsine"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_bosnalijek",
+      "canonical": "Bosnalijek",
+      "aliases": [
+        "Bosnalijek"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_botanicalmix",
+      "canonical": "Botanicalmix",
+      "aliases": [
+        "Botanicalmix"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_cera_di_cupra",
+      "canonical": "Cera Di Cupra",
+      "aliases": [
+        "Cera Di Cupra"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_cerave",
+      "canonical": "CeraVe",
+      "aliases": [
+        "CeraVe",
+        "Cerave"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_cetaphil",
+      "canonical": "Cetaphil",
+      "aliases": [
+        "Cetaphil"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_chicco",
+      "canonical": "Chicco",
+      "aliases": [
+        "Chicco"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_curaprox",
+      "canonical": "Curaprox",
+      "aliases": [
+        "Curaprox"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_daily_shot",
+      "canonical": "Daily Shot",
+      "aliases": [
+        "Daily Shot",
+        "Daily shot"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_dailyshot",
+      "canonical": "Dailyshot",
+      "aliases": [
+        "Dailyshot"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_dayonix",
+      "canonical": "Dayonix",
+      "aliases": [
+        "Dayonix"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_dental_floss",
+      "canonical": "Dental Floss",
+      "aliases": [
+        "Dental Floss"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_dentek",
+      "canonical": "DenTek",
+      "aliases": [
+        "DenTek"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_dessa_dental_usa",
+      "canonical": "Dessa Dental USA",
+      "aliases": [
+        "Dessa Dental USA"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_dietpharm",
+      "canonical": "Dietpharm",
+      "aliases": [
+        "Dietpharm"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_disaar",
+      "canonical": "Disaar",
+      "aliases": [
+        "Disaar"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_doppelherz",
+      "canonical": "Doppelherz",
+      "aliases": [
+        "Doppelherz"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_dopple_herz_aktiv",
+      "canonical": "Dopple herz aktiv",
+      "aliases": [
+        "Dopple herz aktiv"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_dr_rashel",
+      "canonical": "Dr.Rashel",
+      "aliases": [
+        "Dr.Rashel"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_drluigi",
+      "canonical": "DrLuigi",
+      "aliases": [
+        "DrLuigi"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_elina",
+      "canonical": "Elina",
+      "aliases": [
+        "Elina"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_elina_dent",
+      "canonical": "Elina dent",
+      "aliases": [
+        "Elina dent"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_esi",
+      "canonical": "Esi",
+      "aliases": [
+        "Esi"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_establo_pharma",
+      "canonical": "Establo Pharma",
+      "aliases": [
+        "Establo Pharma"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_eucerin",
+      "canonical": "Eucerin",
+      "aliases": [
+        "EUCERIN",
+        "Eucerin"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_face_facts",
+      "canonical": "Face Facts",
+      "aliases": [
+        "Face Facts"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_fiuggi",
+      "canonical": "Fiuggi",
+      "aliases": [
+        "Fiuggi"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_freely",
+      "canonical": "Freely",
+      "aliases": [
+        "Freely"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_gf_mt102",
+      "canonical": "GF-MT102",
+      "aliases": [
+        "GF-MT102"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_guanjing",
+      "canonical": "GuanJing",
+      "aliases": [
+        "GuanJing"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_guerrierro_s_r_i",
+      "canonical": "Guerrierro s.r.i",
+      "aliases": [
+        "Guerrierro s.r.i"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_haleon",
+      "canonical": "Haleon",
+      "aliases": [
+        "Haleon"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_hamapharm",
+      "canonical": "Hamapharm",
+      "aliases": [
+        "Hamapharm"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_harmonium_pharma",
+      "canonical": "Harmonium Pharma",
+      "aliases": [
+        "Harmonium Pharma"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_hartmann",
+      "canonical": "Hartmann",
+      "aliases": [
+        "Hartmann"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_health_aid",
+      "canonical": "Health Aid",
+      "aliases": [
+        "Health Aid"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_isn",
+      "canonical": "ISN",
+      "aliases": [
+        "ISN"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_joycare",
+      "canonical": "Joycare",
+      "aliases": [
+        "Joycare"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_jutavit",
+      "canonical": "Jutavit",
+      "aliases": [
+        "Jutavit"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_komot",
+      "canonical": "Komot",
+      "aliases": [
+        "Komot"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_la_roche_posay",
+      "canonical": "La Roche-Posay",
+      "aliases": [
+        "La Roche-Posay",
+        "La roche-posay"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_laboratories_ineldea",
+      "canonical": "Laboratories Ineldea",
+      "aliases": [
+        "Laboratories Ineldea"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_lacalut",
+      "canonical": "Lacalut",
+      "aliases": [
+        "Lacalut"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_latex",
+      "canonical": "Latex",
+      "aliases": [
+        "Latex"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_leon",
+      "canonical": "Leon",
+      "aliases": [
+        "LEON",
+        "Leon"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_liaterine",
+      "canonical": "Liaterine",
+      "aliases": [
+        "Liaterine"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_life_on",
+      "canonical": "Life-On",
+      "aliases": [
+        "Life-On"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_listerine",
+      "canonical": "Listerine",
+      "aliases": [
+        "Listerine"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_maxi_vita",
+      "canonical": "Maxi Vita",
+      "aliases": [
+        "Maxi Vita"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_medivital_pharm",
+      "canonical": "Medivital pharm",
+      "aliases": [
+        "Medivital pharm"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_microlife",
+      "canonical": "Microlife",
+      "aliases": [
+        "Microlife"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_morethanwater",
+      "canonical": "Morethanwater",
+      "aliases": [
+        "Morethanwater"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_mumu",
+      "canonical": "Mumu",
+      "aliases": [
+        "Mumu"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_nallan",
+      "canonical": "Nallan",
+      "aliases": [
+        "Nallan"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_natural_wealth",
+      "canonical": "Natural Wealth",
+      "aliases": [
+        "Natural Wealth"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_nature_s_truth",
+      "canonical": "Nature's Truth",
+      "aliases": [
+        "Nature's Truth"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_natures_truth",
+      "canonical": "Nature’s Truth",
+      "aliases": [
+        "Nature’s Truth"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_natyre_prime",
+      "canonical": "Natyre Prime",
+      "aliases": [
+        "Natyre Prime"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_neutrogena",
+      "canonical": "Neutrogena",
+      "aliases": [
+        "Neutrogena"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_now",
+      "canonical": "NOW",
+      "aliases": [
+        "NOW"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_nutra_vit",
+      "canonical": "Nutra Vit",
+      "aliases": [
+        "Nutra Vit"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_nutri_expert",
+      "canonical": "Nutri Expert",
+      "aliases": [
+        "Nutri Expert"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_nutriexpert",
+      "canonical": "Nutriexpert",
+      "aliases": [
+        "Nutriexpert"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_ofi_s_p_s",
+      "canonical": "Ofi s.p.s",
+      "aliases": [
+        "Ofi s.p.s"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_olimp_labs",
+      "canonical": "Olimp Labs",
+      "aliases": [
+        "Olimp Labs"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_omron",
+      "canonical": "Omron",
+      "aliases": [
+        "Omron"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_on_call_plus",
+      "canonical": "On Call Plus",
+      "aliases": [
+        "On Call Plus"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_onovo",
+      "canonical": "Onovo",
+      "aliases": [
+        "Onovo"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_optimal",
+      "canonical": "Optimal",
+      "aliases": [
+        "Optimal"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_optimus",
+      "canonical": "Optimus",
+      "aliases": [
+        "Optimus"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_oral_b",
+      "canonical": "Oral-B",
+      "aliases": [
+        "Oral-B"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_orzax",
+      "canonical": "Orzax",
+      "aliases": [
+        "Orzax"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_pannoc",
+      "canonical": "Pannoc",
+      "aliases": [
+        "Pannoc"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_parodontax",
+      "canonical": "Parodontax",
+      "aliases": [
+        "Parodontax"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_pediakid",
+      "canonical": "Pediakid",
+      "aliases": [
+        "Pediakid"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_pharma_med",
+      "canonical": "Pharma Med",
+      "aliases": [
+        "Pharma Med"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_pharmaceris",
+      "canonical": "Pharmaceris",
+      "aliases": [
+        "Pharmaceris"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_pharmavital",
+      "canonical": "Pharmavital",
+      "aliases": [
+        "Pharmavital"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_pic_solution",
+      "canonical": "Pic Solution",
+      "aliases": [
+        "Pic Solution"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_protego",
+      "canonical": "Protego",
+      "aliases": [
+        "Protego"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_quality_to_life",
+      "canonical": "Quality to Life",
+      "aliases": [
+        "Quality to Life"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_rabir_chamber",
+      "canonical": "Rabir Chamber",
+      "aliases": [
+        "Rabir Chamber"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_red_pharma",
+      "canonical": "Red Pharma",
+      "aliases": [
+        "Red Pharma"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_replek_farm",
+      "canonical": "Replek Farm",
+      "aliases": [
+        "Replek Farm"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_restorex",
+      "canonical": "Restorex",
+      "aliases": [
+        "Restorex"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_rilastil",
+      "canonical": "Rilastil",
+      "aliases": [
+        "Rilastil"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_rina_check",
+      "canonical": "Rina Check",
+      "aliases": [
+        "Rina Check"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_roushan",
+      "canonical": "Roushan",
+      "aliases": [
+        "Roushan"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_roydermal",
+      "canonical": "Roydermal",
+      "aliases": [
+        "Roydermal"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_sensilab",
+      "canonical": "Sensilab",
+      "aliases": [
+        "Sensilab"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_setino",
+      "canonical": "Setino",
+      "aliases": [
+        "Setino"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_shedirpharma",
+      "canonical": "Shedirpharma",
+      "aliases": [
+        "Shedirpharma"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_smart",
+      "canonical": "Smart",
+      "aliases": [
+        "Smart"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_smp_pharma",
+      "canonical": "SMP pharma",
+      "aliases": [
+        "SMP pharma"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_solgar",
+      "canonical": "Solgar",
+      "aliases": [
+        "Solgar"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_strong_nature",
+      "canonical": "Strong Nature",
+      "aliases": [
+        "Strong Nature"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_sunlife",
+      "canonical": "Sunlife",
+      "aliases": [
+        "Sunlife"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_super_formula",
+      "canonical": "Super Formula",
+      "aliases": [
+        "Super Formula"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_superbrands",
+      "canonical": "Superbrands",
+      "aliases": [
+        "Superbrands"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_swanson",
+      "canonical": "Swanson",
+      "aliases": [
+        "Swanson"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_swiss_made",
+      "canonical": "Swiss Made",
+      "aliases": [
+        "Swiss Made"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_synergy",
+      "canonical": "Synergy",
+      "aliases": [
+        "Synergy"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_the_ordinary",
+      "canonical": "The Ordinary",
+      "aliases": [
+        "The Ordinary"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_triggy",
+      "canonical": "Triggy",
+      "aliases": [
+        "Triggy"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_unipro",
+      "canonical": "Unipro",
+      "aliases": [
+        "Unipro"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_vichy",
+      "canonical": "Vichy",
+      "aliases": [
+        "Vichy"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_vitabiotics",
+      "canonical": "Vitabiotics",
+      "aliases": [
+        "Vitabiotics"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_vitallday",
+      "canonical": "Vitallday",
+      "aliases": [
+        "Vitallday"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_vitamin_22",
+      "canonical": "Vitamin 22",
+      "aliases": [
+        "Vitamin 22"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_vitis",
+      "canonical": "VITIS",
+      "aliases": [
+        "VITIS"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_vitron",
+      "canonical": "Vitron",
+      "aliases": [
+        "Vitron"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_vivocare",
+      "canonical": "Vivocare",
+      "aliases": [
+        "Vivocare"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_voyash_cosmetic",
+      "canonical": "Voyash Cosmetic",
+      "aliases": [
+        "Voyash Cosmetic"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_whitening",
+      "canonical": "Whitening",
+      "aliases": [
+        "Whitening"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_wicromed",
+      "canonical": "Wicromed",
+      "aliases": [
+        "Wicromed"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "brand",
+      "id": "brand_wikenfarma",
+      "canonical": "Wikenfarma",
+      "aliases": [
+        "Wikenfarma"
+      ],
+      "relation": "spelling_alias",
+      "language": "Observed catalogue forms",
+      "verification_note": "Observed brand values; canonical display requires approval",
+      "enabled": false
+    },
+    {
+      "kind": "product_type",
+      "id": "cleanser",
+      "canonical": "Pastrues",
+      "aliases": [
+        "pastrues",
+        "cleanser",
+        "cleansing wash",
+        "lares fytyre"
+      ],
+      "relation": "true_synonym",
+      "language": "SQ/EN",
+      "verification_note": "Controlled dictionary; related concepts are not interchangeable ingredients",
+      "enabled": false
+    },
+    {
+      "kind": "product_type",
+      "id": "moisturizer",
+      "canonical": "Hidratues",
+      "aliases": [
+        "hidratues",
+        "moisturizer",
+        "moisturiser",
+        "krem hidratues"
+      ],
+      "relation": "true_synonym",
+      "language": "SQ/EN",
+      "verification_note": "Controlled dictionary; related concepts are not interchangeable ingredients",
+      "enabled": false
+    },
+    {
+      "kind": "product_type",
+      "id": "sun_protection",
+      "canonical": "Mbrojtës nga dielli",
+      "aliases": [
+        "krem dielli",
+        "sunscreen",
+        "sun cream",
+        "spf"
+      ],
+      "relation": "related_search_expression",
+      "language": "SQ/EN",
+      "verification_note": "Controlled dictionary; related concepts are not interchangeable ingredients",
+      "enabled": false
+    },
+    {
+      "kind": "need",
+      "id": "acne",
+      "canonical": "Akne",
+      "aliases": [
+        "akne",
+        "acne",
+        "pucra",
+        "puçrra",
+        "blemish"
+      ],
+      "relation": "spelling_and_language_alias",
+      "language": "SQ/EN",
+      "verification_note": "Controlled dictionary; related concepts are not interchangeable ingredients",
+      "enabled": false
+    },
+    {
+      "kind": "need",
+      "id": "sensitive_skin",
+      "canonical": "Lëkurë e ndjeshme",
+      "aliases": [
+        "lekure e ndjeshme",
+        "lëkurë e ndjeshme",
+        "sensitive skin"
+      ],
+      "relation": "diacritic_and_language_alias",
+      "language": "SQ/EN",
+      "verification_note": "Controlled dictionary; related concepts are not interchangeable ingredients",
+      "enabled": false
+    },
+    {
+      "kind": "unit",
+      "id": "milliliter",
+      "canonical": "ml",
+      "aliases": [
+        "ml",
+        "mL",
+        "milliliter",
+        "mililiter"
+      ],
+      "relation": "unit_alias",
+      "language": "SQ/EN",
+      "verification_note": "Controlled dictionary; related concepts are not interchangeable ingredients",
+      "enabled": false
+    },
+    {
+      "kind": "unit",
+      "id": "gram",
+      "canonical": "g",
+      "aliases": [
+        "g",
+        "gr",
+        "gram",
+        "grame"
+      ],
+      "relation": "unit_alias",
+      "language": "SQ/EN",
+      "verification_note": "Controlled dictionary; related concepts are not interchangeable ingredients",
+      "enabled": false
+    },
+    {
+      "kind": "unit",
+      "id": "microgram",
+      "canonical": "mcg",
+      "aliases": [
+        "mcg",
+        "μg",
+        "ug",
+        "mikrogram"
+      ],
+      "relation": "unit_alias",
+      "language": "SQ/EN",
+      "verification_note": "Controlled dictionary; related concepts are not interchangeable ingredients",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_hyaluron",
+      "canonical": "hyaluron",
+      "aliases": [
+        "hyaluron"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 23 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_la_roche_posay_anthelios",
+      "canonical": "anthelios",
+      "aliases": [
+        "anthelios"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 20 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_filler",
+      "canonical": "filler",
+      "aliases": [
+        "filler"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 20 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_vichy_liftactiv",
+      "canonical": "liftactiv",
+      "aliases": [
+        "liftactiv"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 19 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_cerave_cleanser",
+      "canonical": "cleanser",
+      "aliases": [
+        "cleanser"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 15 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_vitabiotics_ultra",
+      "canonical": "ultra",
+      "aliases": [
+        "ultra"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 15 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_control",
+      "canonical": "control",
+      "aliases": [
+        "control"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 13 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_swanson_magnesium",
+      "canonical": "magnesium",
+      "aliases": [
+        "magnesium"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 13 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_vichy_specialist",
+      "canonical": "specialist",
+      "aliases": [
+        "specialist"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 12 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_la_roche_posay_effaclar",
+      "canonical": "effaclar",
+      "aliases": [
+        "effaclar"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 11 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_la_roche_posay_lipikar",
+      "canonical": "lipikar",
+      "aliases": [
+        "lipikar"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 11 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_la_roche_posay_toleriane",
+      "canonical": "toleriane",
+      "aliases": [
+        "toleriane"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 11 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_swanson_health",
+      "canonical": "health",
+      "aliases": [
+        "health"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 11 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_bioblas_shampoo",
+      "canonical": "shampoo",
+      "aliases": [
+        "shampoo"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 11 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_nallan_papuqe",
+      "canonical": "papuqe",
+      "aliases": [
+        "papuqe"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 11 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_vichy_dercos",
+      "canonical": "dercos",
+      "aliases": [
+        "dercos"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 10 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_vichy_collagen",
+      "canonical": "collagen",
+      "aliases": [
+        "collagen"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 10 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_swanson_albion",
+      "canonical": "albion",
+      "aliases": [
+        "albion"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 10 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_vitabiotics_original",
+      "canonical": "original",
+      "aliases": [
+        "original"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 10 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_orzax_ocean",
+      "canonical": "ocean",
+      "aliases": [
+        "ocean"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 10 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_dermopure",
+      "canonical": "dermopure",
+      "aliases": [
+        "dermopure"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 9 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_restorex_shampoo",
+      "canonical": "shampoo",
+      "aliases": [
+        "shampoo"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 9 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_alemany_mjalte",
+      "canonical": "mjalte",
+      "aliases": [
+        "mjalte"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 9 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_la_roche_posay_cicaplast",
+      "canonical": "cicaplast",
+      "aliases": [
+        "cicaplast"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 8 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_lekure",
+      "canonical": "lekure",
+      "aliases": [
+        "lekure"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 8 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_cerave_lotion",
+      "canonical": "lotion",
+      "aliases": [
+        "lotion"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 8 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_cerave_moisturizing",
+      "canonical": "moisturizing",
+      "aliases": [
+        "moisturizing"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 8 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_elasticity",
+      "canonical": "elasticity",
+      "aliases": [
+        "elasticity"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 8 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_vichy_soleil",
+      "canonical": "soleil",
+      "aliases": [
+        "soleil"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 8 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_vichy_capital",
+      "canonical": "capital",
+      "aliases": [
+        "capital"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 8 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_swanson_strength",
+      "canonical": "strength",
+      "aliases": [
+        "strength"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 8 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_pediakid_gommes",
+      "canonical": "gommes",
+      "aliases": [
+        "gommes"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 8 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_curaprox_dhembe",
+      "canonical": "dhembe",
+      "aliases": [
+        "dhembe"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 8 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_la_roche_posay_uvmune",
+      "canonical": "uvmune",
+      "aliases": [
+        "uvmune"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 7 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_pigment",
+      "canonical": "pigment",
+      "aliases": [
+        "pigment"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 7 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_cerave_hydrating",
+      "canonical": "hydrating",
+      "aliases": [
+        "hydrating"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 7 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_dite",
+      "canonical": "dite",
+      "aliases": [
+        "dite"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 7 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_la_roche_posay_hyalu",
+      "canonical": "hyalu",
+      "aliases": [
+        "hyalu"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 7 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_pharmaceris_foundation",
+      "canonical": "foundation",
+      "aliases": [
+        "foundation"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 7 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_restorex_strong",
+      "canonical": "strong",
+      "aliases": [
+        "strong"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 7 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_restorex_speed",
+      "canonical": "speed",
+      "aliases": [
+        "speed"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 7 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_vitabiotics_omega",
+      "canonical": "omega",
+      "aliases": [
+        "omega"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 7 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_vitabiotics_pregnacare",
+      "canonical": "pregnacare",
+      "aliases": [
+        "pregnacare"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 7 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_curaprox_brushe",
+      "canonical": "brushe",
+      "aliases": [
+        "brushe"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 7 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_drluigi_ngjyre",
+      "canonical": "ngjyre",
+      "aliases": [
+        "ngjyre"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 7 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_drluigi_papuqe",
+      "canonical": "papuqe",
+      "aliases": [
+        "papuqe"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 7 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_drluigi_ortopedike",
+      "canonical": "ortopedike",
+      "aliases": [
+        "ortopedike"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 7 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_nallan_ngjyre",
+      "canonical": "ngjyre",
+      "aliases": [
+        "ngjyre"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 7 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_fluid",
+      "canonical": "fluid",
+      "aliases": [
+        "fluid"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 6 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_la_roche_posay_spray",
+      "canonical": "spray",
+      "aliases": [
+        "spray"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 6 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_anti",
+      "canonical": "anti",
+      "aliases": [
+        "anti"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 6 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_losion",
+      "canonical": "losion",
+      "aliases": [
+        "losion"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 6 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_cerave_moisturising",
+      "canonical": "moisturising",
+      "aliases": [
+        "moisturising"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 6 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_cerave_foaming",
+      "canonical": "foaming",
+      "aliases": [
+        "foaming"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 6 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_effect",
+      "canonical": "effect",
+      "aliases": [
+        "effect"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 6 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_rilastil_acnestil",
+      "canonical": "acnestil",
+      "aliases": [
+        "acnestil"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 6 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_swanson_support",
+      "canonical": "support",
+      "aliases": [
+        "support"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 6 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_swanson_probiotic",
+      "canonical": "probiotic",
+      "aliases": [
+        "probiotic"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 6 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_restorex_hair",
+      "canonical": "hair",
+      "aliases": [
+        "hair"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 6 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_restorex_conditioner",
+      "canonical": "conditioner",
+      "aliases": [
+        "conditioner"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 6 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_nallan_ortopedike",
+      "canonical": "ortopedike",
+      "aliases": [
+        "ortopedike"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 6 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_seti",
+      "canonical": "seti",
+      "aliases": [
+        "seti"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 6 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_cerave_refill",
+      "canonical": "refill",
+      "aliases": [
+        "refill"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 6 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_la_roche_posay_baume",
+      "canonical": "baume",
+      "aliases": [
+        "baume"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_la_roche_posay_hidratues",
+      "canonical": "hidratues",
+      "aliases": [
+        "hidratues"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_thate",
+      "canonical": "thate",
+      "aliases": [
+        "thate"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_nate",
+      "canonical": "nate",
+      "aliases": [
+        "nate"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_ultra",
+      "canonical": "ultra",
+      "aliases": [
+        "ultra"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_light",
+      "canonical": "light",
+      "aliases": [
+        "light"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_touch",
+      "canonical": "touch",
+      "aliases": [
+        "touch"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_la_roche_posay_light",
+      "canonical": "light",
+      "aliases": [
+        "light"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_la_roche_posay_mela",
+      "canonical": "mela",
+      "aliases": [
+        "mela"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_la_roche_posay_sensitive",
+      "canonical": "sensitive",
+      "aliases": [
+        "sensitive"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_vichy_anti",
+      "canonical": "anti",
+      "aliases": [
+        "anti"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_neutrogena_clear",
+      "canonical": "clear",
+      "aliases": [
+        "clear"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_swanson_zinc",
+      "canonical": "zinc",
+      "aliases": [
+        "zinc"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_swanson_citrate",
+      "canonical": "citrate",
+      "aliases": [
+        "citrate"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_swanson_bone",
+      "canonical": "bone",
+      "aliases": [
+        "bone"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_swanson_1000",
+      "canonical": "1000",
+      "aliases": [
+        "1000"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_swanson_triple",
+      "canonical": "triple",
+      "aliases": [
+        "triple"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_swanson_collagen",
+      "canonical": "collagen",
+      "aliases": [
+        "collagen"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_swanson_full",
+      "canonical": "full",
+      "aliases": [
+        "full"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_swanson_spectrum",
+      "canonical": "spectrum",
+      "aliases": [
+        "spectrum"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_vitabiotics_jointace",
+      "canonical": "jointace",
+      "aliases": [
+        "jointace"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_vitabiotics_perfectil",
+      "canonical": "perfectil",
+      "aliases": [
+        "perfectil"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_curaprox_soft",
+      "canonical": "soft",
+      "aliases": [
+        "soft"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_nallan_verore",
+      "canonical": "verore",
+      "aliases": [
+        "verore"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 5 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_pastrim",
+      "canonical": "pastrim",
+      "aliases": [
+        "pastrim"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 4 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_la_roche_posay_spf50",
+      "canonical": "spf50",
+      "aliases": [
+        "spf50"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 4 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_active",
+      "canonical": "active",
+      "aliases": [
+        "active"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 4 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_hidratues",
+      "canonical": "hidratues",
+      "aliases": [
+        "hidratues"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 4 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_trup",
+      "canonical": "trup",
+      "aliases": [
+        "trup"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 4 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_kunder",
+      "canonical": "kunder",
+      "aliases": [
+        "kunder"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 4 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_eucerin_lift",
+      "canonical": "lift",
+      "aliases": [
+        "lift"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 4 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_la_roche_posay_fluid",
+      "canonical": "fluid",
+      "aliases": [
+        "fluid"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 4 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_la_roche_posay_correct",
+      "canonical": "correct",
+      "aliases": [
+        "correct"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 4 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_la_roche_posay_eyes",
+      "canonical": "eyes",
+      "aliases": [
+        "eyes"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 4 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_la_roche_posay_duo+m",
+      "canonical": "duo+m",
+      "aliases": [
+        "duo+m"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 4 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_la_roche_posay_water",
+      "canonical": "water",
+      "aliases": [
+        "water"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 4 active names; review before treating as official product line",
+      "enabled": false
+    },
+    {
+      "kind": "product_line_term",
+      "id": "line_pharmaceris_fluid",
+      "canonical": "fluid",
+      "aliases": [
+        "fluid"
+      ],
+      "relation": "observed_catalogue_term",
+      "language": "As catalogued",
+      "verification_note": "Observed in 4 active names; review before treating as official product line",
+      "enabled": false
+    }
+  ]
+}

@@ -19,6 +19,11 @@ from models.email_utils import (
     send_email_in_background,
 )
 from models.categories import CATEGORIES
+from services.product_taxonomy import (
+    approve_discovery_metadata, is_product_type_compatible,
+    normalize_characteristic_value, resolve_characteristic_id,
+    resolve_product_type_id, taxonomy_contract,
+)
 from functools import wraps
 from datetime import datetime, timedelta
 import calendar as _calendar
@@ -2648,6 +2653,7 @@ def new_product_v2():
         product=None,
         categories=CATEGORIES,
         brands=brands,
+        product_taxonomy=taxonomy_contract(),
         return_url=_safe_admin_return_url(request.args.get('next')),
     )
 
@@ -2675,6 +2681,7 @@ def edit_product_v2(product_id):
         product=product,
         categories=CATEGORIES,
         brands=brands,
+        product_taxonomy=taxonomy_contract(),
         return_url=_safe_admin_return_url(request.args.get('next')),
     )
 
@@ -2696,6 +2703,11 @@ def save_product_v2(product_id=None):
     payload = request.get_json(silent=True)
     if not payload:
         return jsonify(ok=False, error='Nuk u dërguan të dhëna.'), 400
+    if 'discovery_metadata' in payload or 'discovery_status' in payload:
+        return jsonify(
+            ok=False,
+            error='Metadata e zbulimit miratohet vetëm përmes veprimit të autorizuar.'
+        ), 400
 
     # ── Determine save scope ──────────────────────────────────────────────────
     # Client sends scope: 'full' | 'media' | 'content' | 'commercial'
@@ -2734,6 +2746,21 @@ def save_product_v2(product_id=None):
     update = {'updated_at': now}
 
     if scope in ('full', 'content'):
+        raw_type_id = (payload.get('product_type_id') or '').strip()
+        incoming_type_id = resolve_product_type_id(raw_type_id) if raw_type_id else None
+        if incoming_type_id:
+            compatible = is_product_type_compatible(
+                payload.get('category'), payload.get('subcategory'), incoming_type_id
+            )
+            existing_type_id = (existing_doc or {}).get('product_type_id')
+            existing_canonical = resolve_product_type_id(existing_type_id)
+            # Existing legacy inconsistencies remain editable, but a new or
+            # changed incompatible classification is rejected explicitly.
+            if not compatible and incoming_type_id != existing_canonical:
+                return jsonify(
+                    ok=False,
+                    error='Lloji i produktit nuk përputhet me kategorinë dhe nënkategorinë.'
+                ), 400
         update['name']             = (payload.get('name') or '').strip() or None
         update['brand']            = (payload.get('brand') or '').strip() or None
         update['category']         = payload.get('category') or None
@@ -2746,10 +2773,49 @@ def save_product_v2(product_id=None):
         # Phase 3A.2: product type and attributes (additive — does not remove unknown legacy fields)
         if payload.get('product_type') is not None:
             update['product_type'] = (payload.get('product_type') or '').strip() or None
+        if payload.get('product_type_id') is not None:
+            existing_type_id = (existing_doc or {}).get('product_type_id')
+            if existing_type_id and resolve_product_type_id(existing_type_id) == incoming_type_id:
+                update['product_type_id'] = existing_type_id
+            else:
+                update['product_type_id'] = incoming_type_id
         if payload.get('attribute_group') is not None:
             update['attribute_group'] = (payload.get('attribute_group') or '').strip() or None
         if payload.get('attributes') is not None:
-            update['attributes'] = payload.get('attributes') or {}
+            incoming_attributes = payload.get('attributes') or {}
+            if not isinstance(incoming_attributes, dict):
+                return jsonify(ok=False, error='Karakteristikat duhet të jenë një objekt.'), 400
+            existing_attributes = (existing_doc or {}).get('attributes') or {}
+            normalized_attributes = {}
+            attribute_errors = {}
+            for key, value in incoming_attributes.items():
+                canonical_key = resolve_characteristic_id(key)
+                if not canonical_key:
+                    # Preserve unrelated legacy fields; the structured validator
+                    # owns canonical taxonomy keys only.
+                    normalized_attributes[key] = value
+                    continue
+                existing_value = existing_attributes.get(key, object())
+                if existing_value == value:
+                    normalized_attributes[key] = value
+                    continue
+                try:
+                    normalized_attributes[canonical_key] = normalize_characteristic_value(
+                        payload.get('category'), payload.get('subcategory'), incoming_type_id,
+                        canonical_key, value,
+                    )
+                except ValueError as exc:
+                    attribute_errors[key] = str(exc)
+            for key, value in existing_attributes.items():
+                if not resolve_characteristic_id(key) and key not in normalized_attributes:
+                    normalized_attributes[key] = value
+            if attribute_errors:
+                return jsonify(
+                    ok=False,
+                    error='Disa karakteristika kanë vlera të pavlefshme.',
+                    details=attribute_errors,
+                ), 400
+            update['attributes'] = normalized_attributes
         # Internal-only provenance. Public product serializers use explicit
         # projections and never expose this administrative field.
         if payload.get('sources') is not None:
@@ -2836,12 +2902,55 @@ def save_product_v2(product_id=None):
                        redirect_url=url_for('admin.edit_product_v2', product_id=new_id,
                                             next=return_to))
     else:
+        approved = existing_doc.get('discovery_metadata') or {}
+        identity_changed = any(
+            update.get(field, existing_doc.get(field)) != existing_doc.get(field)
+            for field in ('category', 'subcategory', 'product_type_id')
+        )
+        if approved.get('status') == 'approved' and identity_changed:
+            invalidated = dict(approved)
+            invalidated.update({
+                'status': 'suggested',
+                'invalidated_at': now,
+                'invalidation_reason': 'product_identity_changed',
+            })
+            update['discovery_metadata'] = invalidated
         # Edit: $set only the keys we know about; unknown fields are untouched
         mongo.db.products.update_one(
             {'_id': _ObjId(product_id)},
             {'$set': update}
         )
         return jsonify(ok=True, product_id=product_id)
+
+
+@admin.route('/product/<product_id>/discovery/approve', methods=['POST'])
+@login_required
+@admin_required
+def approve_product_discovery(product_id):
+    """Explicit, audited approval boundary for future discovery metadata."""
+    from bson import ObjectId as _ObjId
+    if not _validate_object_id(product_id):
+        return jsonify(ok=False, error='ID produkti i pavlefshëm.'), 400
+    product = mongo.db.products.find_one({'_id': _ObjId(product_id)})
+    if not product:
+        return jsonify(ok=False, error='Produkti nuk u gjet.'), 404
+    payload = request.get_json(silent=True) or {}
+    try:
+        approved = approve_discovery_metadata(
+            payload,
+            category=product.get('category'),
+            subcategory=product.get('subcategory'),
+            product_type_id=product.get('product_type_id') or product.get('product_type'),
+            reviewer_id=current_user.get_id(),
+        )
+    except (ValueError, PermissionError) as exc:
+        return jsonify(ok=False, error='Metadata e pavlefshme.', details=str(exc)), 400
+    approved['approved_at'] = datetime.utcnow()
+    mongo.db.products.update_one(
+        {'_id': _ObjId(product_id)},
+        {'$set': {'discovery_metadata': approved}}
+    )
+    return jsonify(ok=True, product_id=product_id)
 
 
 @admin.route('/product/brands-list')

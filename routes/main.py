@@ -6,6 +6,11 @@ from models.user import User
 from models.categories import CATEGORIES
 from models.banner import Banner
 from models.conversation import Conversation
+from services.discovery import search_result_contract
+from services.product_taxonomy import (
+    BADGE_PRIORITIES, public_characteristic_config, resolve_category,
+    resolve_subcategory,
+)
 from flask_login import current_user, login_required
 from bson import ObjectId
 import uuid
@@ -819,6 +824,16 @@ def products():
     page = request.args.get('page', 1, type=int)
     category = request.args.get('category', 'all')
     subcategory = request.args.get('subcategory', 'all')
+    # Accept stable IDs and historical labels, but keep querying the unchanged
+    # catalogue with its legacy Albanian display values.
+    if category != 'all':
+        canonical_category = resolve_category(category)
+        if canonical_category:
+            category = canonical_category['label']
+    if category != 'all' and subcategory != 'all':
+        canonical_subcategory = resolve_subcategory(category, subcategory)
+        if canonical_subcategory:
+            subcategory = canonical_subcategory['label']
     search_query = request.args.get('search') or request.args.get('q', '')
     offer_name = request.args.get('offer_name', '').strip()
     
@@ -1139,23 +1154,10 @@ def product_detail(product_id):
     related_products = _apply_active_promo(list(related_products))
 
     # Phase 4A storefront allow-list: only verified, customer-safe fields.
-    public_attribute_config = {
-        'skin_type': ('Lloji i lëkurës', 20), 'skin_needs': ('Nevojat e lëkurës', 30),
-        'usage_zone': ('Zona e përdorimit', 15), 'texture': ('Tekstura', 40),
-        'active_ingredients': ('Përbërësit aktivë', 50), 'spf': ('Faktori mbrojtës', 10),
-        'uva_protection': ('Mbrojtja UVA', 25), 'water_resistant': ('Rezistent ndaj ujit', 26),
-        'tinted': ('Me ngjyrim', 27), 'hair_type': ('Lloji i flokëve', 20),
-        'hair_needs': ('Nevojat e flokëve', 30), 'scalp_type': ('Lloji i skalpit', 35),
-        'form': ('Forma', 30), 'amount_per_unit': ('Sasia për njësi', 40),
-        'unit': ('Njësia', 41), 'age_range': ('Mosha e përshtatshme', 20),
-        'finish': ('Përfundimi', 20), 'coverage': ('Mbulimi', 30),
-        'dermatologist_tested': ('Testuar nga dermatologë', 70),
-        'alcohol_free': ('Pa alkool', 71), 'sulfate_free': ('Pa sulfate', 72),
-        'paraben_free': ('Pa parabene', 73), 'parfume': ('Parfumi', 74),
-    }
+    public_attribute_config = public_characteristic_config()
 
     def public_value(key, value):
-        if value in (None, '', [], {}, 'unknown', 'Pa verifikuar'):
+        if value in (None, '', [], {}, 'unknown', 'not_applicable', 'Pa verifikuar'):
             return None
         if isinstance(value, bool):
             return 'Po' if value else 'Jo'
@@ -1165,7 +1167,14 @@ def product_detail(product_id):
             return 'Pa parfum' if key == 'parfume' else 'Jo'
         if isinstance(value, list):
             return ', '.join(str(item) for item in value if item)
-        if key == 'spf':
+        if isinstance(value, dict):
+            if set(value).issubset({'amount', 'unit'}) and value.get('amount') is not None:
+                amount = value.get('amount')
+                unit = str(value.get('unit') or '').strip()
+                return f"{amount} {unit}".strip()
+            # Structured administrative objects are never rendered raw.
+            return None
+        if key in ('spf', 'spf_value'):
             return f"SPF {value}"
         return str(value).strip() or None
 
@@ -1185,16 +1194,9 @@ def product_detail(product_id):
                                 'value': product['size'], 'order': 90})
     characteristics.sort(key=lambda row: row['order'])
 
-    badge_priority = {
-        'skincare': ['skin_type', 'skin_needs', 'parfume', 'active_ingredients'],
-        'suncare': ['spf', 'water_resistant', 'skin_type', 'tinted'],
-        'haircare': ['hair_type', 'scalp_type', 'hair_needs', 'sulfate_free'],
-        'supplements': ['active_ingredients', 'amount_per_unit', 'form'],
-        'baby': ['age_range', 'usage_zone'], 'makeup': ['finish', 'coverage', 'skin_type'],
-    }
     by_key = {row['key']: row for row in characteristics}
     characteristic_badges = []
-    for key in badge_priority.get(product.get('attribute_group'), ['skin_type', 'spf', 'hair_type', 'form']):
+    for key in BADGE_PRIORITIES.get(product.get('attribute_group'), ['skin_type', 'spf_value', 'spf', 'hair_type', 'supplement_form', 'form']):
         row = by_key.get(key)
         if row and row['value'] not in characteristic_badges:
             characteristic_badges.append(row['value'])
@@ -1353,6 +1355,13 @@ def toggle_favorite(product_id):
 def search_api():
     query = request.args.get('q', '').strip()
     limit = min(max(request.args.get('limit', 20, type=int), 1), 30)
+    structured_response = request.args.get('include_count') == '1'
+    active_filter = request.args.get('filter', '').strip()
+    base_filter = {'is_deleted': {'$ne': True}}
+    if active_filter == 'discount':
+        base_filter['discount_price'] = {'$gt': 0}
+    elif active_filter == 'best_seller':
+        base_filter['is_best_seller'] = True
 
     # An empty query powers the search discovery state. Prefer useful products,
     # then select across brands/categories so the first view is not repetitive.
@@ -1363,8 +1372,10 @@ def search_api():
             'is_best_seller': 1, 'is_pharmacist_choice': 1, 'featured': 1,
             'favorites': 1, 'created_at': 1,
         }
+        discovery_filter = {**base_filter, 'in_stock': {'$ne': False}}
+        total_count = mongo.db.products.count_documents(discovery_filter)
         candidates = list(mongo.db.products.find(
-            {'is_deleted': {'$ne': True}, 'in_stock': {'$ne': False}}, projection
+            discovery_filter, projection
         ).sort([('created_at', -1), ('_id', -1)]).limit(80))
 
         def discovery_score(product):
@@ -1393,7 +1404,8 @@ def search_api():
             if product.get('category'):
                 seen_categories.add(product['category'].strip().lower())
     elif len(query) < 2:
-        return jsonify([])
+        response = search_result_contract([], 0, limit) if structured_response else []
+        return jsonify(response)
     else:
         import re as _re2
 
@@ -1412,7 +1424,8 @@ def search_api():
 
         tokens = [t for t in _re2.split(r'\s+', query.strip()) if len(t) >= 2]
         if not tokens:
-            return jsonify([])
+            response = search_result_contract([], 0, limit) if structured_response else []
+            return jsonify(response)
 
         # ── Broad fetch: any token hits any searchable field ─────────────────
         # We fetch a wide pool and rank in Python — this is more flexible than
@@ -1429,8 +1442,10 @@ def search_api():
             or_clauses.append({"variants.sku":             {"$regex": pat, "$options": "i"}})
             or_clauses.append({"option_groups.values.sku": {"$regex": pat, "$options": "i"}})
 
+        search_filter = {**base_filter, "$or": or_clauses}
+        total_count = mongo.db.products.count_documents(search_filter)
         raw = list(mongo.db.products.find(
-            {"$or": or_clauses, "is_deleted": {"$ne": True}},
+            search_filter,
             {"name": 1, "brand": 1, "category": 1, "subcategory": 1,
              "description": 1, "price": 1, "discount_price": 1,
              "image_url": 1, "size": 1, "is_best_seller": 1,
@@ -1512,7 +1527,7 @@ def search_api():
             already_ids = {str(p['_id']) for p in products}
             # Light projection — fetch names/brands only for fast comparison
             all_light = list(mongo.db.products.find(
-                {'is_deleted': {'$ne': True}},
+                base_filter,
                 {'name': 1, 'brand': 1}
             ))
             fuzzy_hits = [
@@ -1521,6 +1536,7 @@ def search_api():
                 and _fuzzy_score(p) >= 0.75
             ]
             if fuzzy_hits:
+                total_count += len(fuzzy_hits)
                 fuzzy_hits.sort(key=_fuzzy_score, reverse=True)
                 fuzzy_ids = [p['_id'] for p in fuzzy_hits[:limit - len(products)]]
                 fuzzy_full = list(mongo.db.products.find(
@@ -1552,6 +1568,8 @@ def search_api():
             'auto_oct_discount': p.get('auto_oct_discount', False),
         })
 
+    if structured_response:
+        return jsonify(search_result_contract(results, total_count, limit))
     return jsonify(results)
 
 

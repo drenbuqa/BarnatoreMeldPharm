@@ -194,6 +194,13 @@ def inject_meta_pixel():
     }
 
 @app.context_processor
+def inject_taxonomy_navigation():
+    # Navigation consumes the same server-owned taxonomy as the editor without
+    # shipping the full administrative characteristic contract on every page.
+    from services.product_taxonomy import legacy_categories
+    return {'taxonomy_navigation': legacy_categories()}
+
+@app.context_processor
 def inject_bf_promo():
     from routes.promo import get_bf_promo_status
     return {'bf_promo': get_bf_promo_status()}

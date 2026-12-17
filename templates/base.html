@@ -1996,15 +1996,7 @@ document.addEventListener('DOMContentLoaded', function() {
   let open = false, searchTimer = null, activeFilter = '', discoveryLoaded = false;
   let _prevActiveNavItem = null;
 
-  const SUBCATS = {
-    'Dermokozmetikë': ['Pastrues për fytyrë','Hidratues','Serume & Trajtime','Kremra Dielli (SPF)','Kundër Akneve','Anti-aging & Rrudhat','Kujdesi i Syve','Lëkurë Sensitive','Pigmentim & Njolla','Riparues & Balma','Kujdesi i Trupit','Mirëmbajtje për duar dhe këmbë','Kujdes për Buzët','Kujdes për flokët','Kujdes për Meshkuj','Make-up farmaceutik'],
-    'Suplemente & Vitamina': ['Suplemente','Vitamina (A, B, C, D, E)','Minerale (magnez, hekur, zink)','Imunitet','Energji & lodhje','Për fëmijë','Për gra shtatzëna','Omega 3 & produkte natyrale'],
-    'Kujdes Personal & Higjienë': ['Sapunë & Xhele dushi','Lotion & Kremra trupi','Shampo & Kujdes flokësh','Deodorantë & Antiperspirantë','Higjienë Intime','Kujdes Oral','Dezinfektues & Mbrojtje'],
-    'Pajisje Mjekësore': ['Matës tensioni','Matës sheqeri','Termometra','Maskat & dorezat','Nebulizatorë','Banda, fasha, shiringa'],
-    'Nënë & Fëmijë': ['Qumësht formule','Ushqime për bebe','Vitamina për fëmijë','Shishe, biberona','Pelena','Produkte për lëkurë sensitive'],
-    'Pajisje Ortopedike': ['Mbajtëse trupi (gju, shpinë, qafë, dorë)','Produkte për këmbë (sholla, korrektora, çorape)','Kompresion mjekësor','Rehabilitim & ushtrime','Ndihmë lëvizjeje (shkop, walker, karrocë)','Post-operativ & lëndime'],
-    'Produkte Natyrale & Bimore': ['Çajra shërues','Kapsula bimore','Vajra esencialë','Produkte bio'],
-  };
+  const SUBCATS = {{ taxonomy_navigation | tojson }};
 
   function openSubcats(catName, iconClass){
     const title = document.getElementById('exploreSubcatTitle');
@@ -2182,11 +2174,12 @@ document.addEventListener('DOMContentLoaded', function() {
     const cnt = document.getElementById('exploreResultsCount');
     grid.innerHTML = skeleton(6);
     try{
-      const r = await fetch(`/api/search?q=${encodeURIComponent(q)}&limit=24`);
-      let data = await r.json();
-      if(activeFilter === 'discount') data = data.filter(p => p.discount_price);
-      if(activeFilter === 'best_seller') data = data.filter(p => p.is_best_seller);
-      cnt.textContent = data.length ? `${data.length} rezultate` : '';
+      const filter = activeFilter && activeFilter !== 'all' ? `&filter=${encodeURIComponent(activeFilter)}` : '';
+      const r = await fetch(`/api/search?q=${encodeURIComponent(q)}&limit=24&include_count=1${filter}`);
+      const payload = await r.json();
+      const data = payload.products || [];
+      const total = Number(payload.total_count || 0);
+      cnt.textContent = total ? `${total} rezultate` : '';
       if(!data.length){
         grid.innerHTML = `<div class="ep-empty"><span class="iconify" data-icon="lucide:search" data-width="32" data-height="32"></span><p>Nuk u gjet asgjë për <strong>"${q}"</strong></p><a href="/products?q=${encodeURIComponent(q)}" onclick="window.closeExploreOverlay()" class="ep-see-all-btn">Kërko në të gjitha produktet <span class="iconify" data-icon="lucide:arrow-right" data-width="16" data-height="16"></span></a></div>`;
         return;

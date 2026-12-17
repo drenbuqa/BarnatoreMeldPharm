@@ -74,14 +74,16 @@ const PEditor = (() => {
     const cat = _product.category || '';
     if (cat) onCatChange(cat, _product.subcategory || '', true);
 
-    _populateVisibleProductTypes(_product.product_type || '');
+    _populateVisibleProductTypes(_product.product_type_id || _product.product_type || '');
 
     const ptSelect = document.getElementById('peAttrType');
     if (ptSelect) {
       _populateProductTypes(ptSelect);
-      const resolved = _product.attribute_group || ProductAttributes?.resolveAttributeGroup?.(cat, _product.subcategory || '', _product.product_type || '') || '';
+      const resolved = _product.attribute_group || ProductAttributes?.resolveAttributeGroup?.(cat, _product.subcategory || '', _product.product_type_id || _product.product_type || '') || '';
       if (resolved) ptSelect.value = resolved;
-      if (_product.attribute_group) ptSelect.dataset.override='1';
+      if (_product.attribute_group && !(_product.product_type_id || _product.product_type)) {
+        ptSelect.dataset.override='1';
+      }
     }
 
     _hasVariants = !!(_product.has_variants || (_product.variants && _product.variants.length > 0));
@@ -198,20 +200,22 @@ const PEditor = (() => {
     const requiresSubcategory = (_subcats[cat] || []).length > 0;
     const sufficient = !!cat && (!requiresSubcategory || !!sub);
     const suggestions = ProductAttributes?.getProductTypeSuggestions?.(cat, sub) || [];
+    const suggestionIds = suggestions.map(item => typeof item === 'string' ? item : item.id);
     const selected = select.value || '';
     const savedLegacy = preferred || select.dataset.current || '';
-    const current = savedLegacy || (preserveCompatible && suggestions.includes(selected) ? selected : '');
-    const legacy = savedLegacy && !suggestions.includes(savedLegacy) ? [savedLegacy] : [];
-    const values = [...legacy, ...suggestions];
+    const resolvedSaved = ProductAttributes?.resolveProductTypeId?.(savedLegacy) || savedLegacy;
+    const current = resolvedSaved || (preserveCompatible && suggestionIds.includes(selected) ? selected : '');
+    const legacy = savedLegacy && !suggestionIds.includes(resolvedSaved) ? [{id:savedLegacy,label:savedLegacy,legacy:true}] : [];
+    const values = [...legacy, ...suggestions.map(item => typeof item === 'string' ? {id:item,label:item} : item)];
     const placeholder = !cat ? 'Zgjidh fillimisht kategorinë' :
       (requiresSubcategory && !sub ? 'Zgjidh fillimisht nënkategorinë' :
       (!values.length ? 'Nuk ka hartëzim për këtë klasifikim' : 'Zgjidh llojin e produktit'));
     select.innerHTML = `<option value="" disabled ${current ? '' : 'selected'}>${placeholder}</option>` +
-      values.map(value => `<option value="${_escAtt(value)}">${_escHtml(value)}${legacy.includes(value) ? ' (vlerë ekzistuese)' : ''}</option>`).join('');
+      values.map(value => `<option value="${_escAtt(value.id)}">${_escHtml(value.label)}${value.legacy ? ' (vlerë ekzistuese)' : ''}</option>`).join('');
     select.disabled = !sufficient || !values.length;
-    if (current && values.includes(current)) select.value = current;
+    if (current && values.some(value => value.id === current)) select.value = current;
     else if (suggestions.length === 1) {
-      select.value = suggestions[0];
+      select.value = suggestionIds[0];
       requestAnimationFrame(() => onProductTypeChange());
     }
     if (status) {
@@ -443,7 +447,8 @@ const PEditor = (() => {
       brand:        document.getElementById('peBrand')?.value || '',
       category:     document.getElementById('peCat')?.value || '',
       subcategory:  document.getElementById('peSub')?.value || '',
-      product_type: document.getElementById('peProductTypeInfo')?.value || '',
+      product_type: ProductAttributes?.getProductTypeLabel?.(document.getElementById('peProductTypeInfo')?.value || '') || '',
+      product_type_id: document.getElementById('peProductTypeInfo')?.value || '',
     };
     sessionStorage.setItem('pe_duplicate', JSON.stringify(data));
     const target = new URL('/admin/product/new-v2', window.location.origin);
@@ -531,8 +536,9 @@ const PEditor = (() => {
       brand:         document.getElementById('peBrand')?.value?.trim() || '',
       category:      document.getElementById('peCat')?.value || '',
       subcategory:   document.getElementById('peSub')?.value || '',
-      product_type:  document.getElementById('peProductTypeInfo')?.value || '',
-      attribute_group: document.getElementById('peAttrType')?.dataset.override === '1' ? (document.getElementById('peAttrType')?.value || '') : '',
+      product_type:  ProductAttributes?.getProductTypeLabel?.(document.getElementById('peProductTypeInfo')?.value || '') || '',
+      product_type_id: document.getElementById('peProductTypeInfo')?.value || '',
+      attribute_group: document.getElementById('peAttrType')?.value || '',
       has_variants:  _hasVariants,
       size:          document.getElementById('peSize')?.value?.trim() || '',
       sku:           document.getElementById('peSku')?.value?.trim() || '',
@@ -1641,11 +1647,14 @@ const PEditor = (() => {
   ══════════════════════════════════════════════════════════════════════ */
   const Attrs = (() => {
     let _values = {};
+    let _hydrated = false;
 
     function _render() {
       const container = document.getElementById('peAttrsFields');
       if (!container) return;
-      const pt = document.getElementById('peAttrType')?.value;
+      const groupSelect = document.getElementById('peAttrType');
+      const selectedType = document.getElementById('peProductTypeInfo')?.value;
+      const pt = selectedType || groupSelect?.value;
       if (!pt) {
         container.innerHTML = `<div class="pe-attrs-empty">
           <i class="fas fa-sliders-h"></i>
@@ -1664,7 +1673,10 @@ const PEditor = (() => {
         }
       }
       if (!attrs || !attrs.length) attrs = _fallbackAttrs(pt);
-      if (_product?.attributes) Object.assign(_values, _product.attributes);
+      if (!_hydrated && _product?.attributes) {
+        Object.assign(_values, _product.attributes);
+        _hydrated = true;
+      }
       container.innerHTML = attrs.map(a => `
         <div class="pe-attr-row">
           <div class="pe-attr-label">${_escHtml(a.label)}</div>
@@ -1677,87 +1689,102 @@ const PEditor = (() => {
     function _renderAttrField(a) {
       const val=_values[a.key];
       if (a.type==='multiselect') {
-        return `<div class="pe-chip-wrap">${(a.options||[]).map(opt=>{
+        const special = a.unknownAllowed || a.unknown_allowed
+          ? `<button type="button" class="pe-chip ${val==='unknown'?'selected':''}" onclick="PEditor.Attrs._setSpecial('${_escAtt(a.key)}','unknown')">E panjohur</button>` : '';
+        const na = a.notApplicableAllowed || a.not_applicable_allowed
+          ? `<button type="button" class="pe-chip ${val==='not_applicable'?'selected':''}" onclick="PEditor.Attrs._setSpecial('${_escAtt(a.key)}','not_applicable')">Nuk aplikohet</button>` : '';
+        return `<div class="pe-chip-wrap">${special}${na}${(a.options||[]).map(option=>{
+          const opt=typeof option==='object' ? option.value : option;
+          const label=typeof option==='object' ? option.label : option;
           const sel=Array.isArray(val)?val.includes(opt):val===opt;
-          return `<button type="button" class="pe-chip ${sel?'selected':''}" aria-pressed="${sel?'true':'false'}" onclick="PEditor.Attrs._toggleChip('${_escAtt(a.key)}','${_escAtt(opt)}',this)">${_escHtml(opt)}</button>`;
+          return `<button type="button" class="pe-chip ${sel?'selected':''}" aria-pressed="${sel?'true':'false'}" onclick="PEditor.Attrs._toggleChip('${_escAtt(a.key)}','${_escAtt(opt)}',this)">${_escHtml(label)}</button>`;
         }).join('')}</div>`;
       }
       if (a.type==='select') {
         return `<select class="pe-select" onchange="PEditor.Attrs._set('${_escAtt(a.key)}',this.value)">
-          ${['', ...(a.options||[])].map(o=>`<option value="${_escAtt(o)}" ${val===o?'selected':''}>${o?_escHtml(o):'—'}</option>`).join('')}
+          <option value="unknown" ${(!val||val==='unknown')?'selected':''}>E panjohur</option>
+          <option value="not_applicable" ${val==='not_applicable'?'selected':''}>Nuk aplikohet</option>
+          ${(a.options||[]).map(option=>{
+            const value=typeof option==='object' ? option.value : option;
+            const label=typeof option==='object' ? option.label : option;
+            return `<option value="${_escAtt(value)}" ${val===value?'selected':''}>${_escHtml(label)}</option>`;
+          }).join('')}
         </select>`;
       }
       if (a.type==='boolean'||a.type==='tristate') {
         const opts = a.key==='parfume'
-          ? [{label:'—',val:'unknown'},{label:'Me parfum',val:'yes'},{label:'Pa parfum',val:'no'}]
-          : [{label:'—',val:'unknown'},{label:'Po',val:'yes'},{label:'Jo',val:'no'}];
+          ? [{label:'E panjohur',val:'unknown'},{label:'Nuk aplikohet',val:'not_applicable'},{label:'Me parfum',val:'yes'},{label:'Pa parfum',val:'no'}]
+          : [{label:'E panjohur',val:'unknown'},{label:'Nuk aplikohet',val:'not_applicable'},{label:'Po',val:'yes'},{label:'Jo',val:'no'}];
         return `<div class="pe-tristate-wrap">${opts.map(o=>{
           const sel=(val===o.val)||(!val&&o.val==='unknown');
           return `<button class="pe-tristate-btn ${sel?'selected':''}" onclick="PEditor.Attrs._setTristate('${_escAtt(a.key)}','${o.val}',this)">${o.label}</button>`;
         }).join('')}</div>`;
       }
       if (a.type==='number') {
-        return `<input type="number" class="pe-input" style="max-width:120px" value="${_escAtt(val||'')}" placeholder="${_escAtt(a.placeholder||'')}" oninput="PEditor.Attrs._set('${_escAtt(a.key)}',this.value)">`;
+        return `${_specialValueControls(a,val)}<input type="number" class="pe-input" style="max-width:120px" value="${_escAtt(['unknown','not_applicable'].includes(val)?'':val||'')}" placeholder="${_escAtt(a.placeholder||'')}" oninput="PEditor.Attrs._set('${_escAtt(a.key)}',this.value)">`;
       }
-      return `<input type="text" class="pe-input" value="${_escAtt(val||'')}" placeholder="${_escAtt(a.placeholder||'')}" oninput="PEditor.Attrs._set('${_escAtt(a.key)}',this.value)">`;
+      if (a.type==='number_with_unit') {
+        const structured=val && typeof val==='object' && !Array.isArray(val);
+        const amount=structured ? val.amount : '';
+        const unit=structured ? val.unit : '';
+        const legacy=(typeof val==='string' && !['unknown','not_applicable'].includes(val)) ? val : '';
+        return `${_specialValueControls(a,val)}
+          <div class="pe-measurement" data-measurement="${_escAtt(a.key)}">
+            <input type="number" inputmode="decimal" step="any" min="${_escAtt(a.min ?? 0)}"
+              class="pe-input pe-measurement-amount" value="${_escAtt(amount)}"
+              aria-label="${_escAtt(a.label)} — sasia" placeholder="0"
+              oninput="PEditor.Attrs._setMeasurement('${_escAtt(a.key)}',this.closest('.pe-measurement'))">
+            <select class="pe-select pe-measurement-unit" aria-label="${_escAtt(a.label)} — njësia"
+              onchange="PEditor.Attrs._setMeasurement('${_escAtt(a.key)}',this.closest('.pe-measurement'))">
+              <option value="">Njësia</option>
+              ${(a.units||[]).map(u=>`<option value="${_escAtt(u)}" ${unit===u?'selected':''}>${_escHtml(u)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="pe-field-message" data-measurement-message="${_escAtt(a.key)}" ${legacy?'':'hidden'}>
+            ${legacy ? `Vlerë ekzistuese: ${_escHtml(legacy)}. Plotësoni sasinë dhe njësinë vetëm nëse dëshironi ta standardizoni.` : ''}
+          </div>`;
+      }
+      return `${_specialValueControls(a,val)}<input type="text" class="pe-input" value="${_escAtt(['unknown','not_applicable'].includes(val)?'':val||'')}" placeholder="${_escAtt(a.placeholder||'')}" oninput="PEditor.Attrs._set('${_escAtt(a.key)}',this.value)">`;
     }
 
-    function _fallbackAttrs(pt) {
-      const map={
-        skincare:[
-          {key:'skin_type',label:'Lloji i lëkurës',type:'multiselect',options:['Normale','E yndyrshme','E thatë','E kombinuar','E ndjeshme','E prirur ndaj akneve']},
-          {key:'skin_needs',label:'Nevojat e lëkurës',type:'multiselect',options:['Hidratim','Anti-plakje','Pastrim','Qetësim','Lëmueshmi','Ndriçim','Ngushtim poreve','Kontroll yndyre']},
-          {key:'texture',label:'Tekstura',type:'select',options:['Xhel','Shkumë','Krem','Serum','Vajë','Tonik','Mjeliçe','Mbulesë']},
-          {key:'zone',label:'Zona e përdorimit',type:'multiselect',options:['Fytyrë','Sy','Buzë','Trup','Duar','Qafë dhe dekolte']},
-          {key:'parfume',label:'Parfumi',type:'tristate'},
-          {key:'active_ingredients',label:'Përbërësit aktivë',type:'text',placeholder:'p.sh. Niacinamide, Retinol, Acid Hialuronik'},
-          {key:'spf',label:'SPF',type:'number',placeholder:'p.sh. 50'},
-          {key:'uva',label:'Mbrojtja UVA',type:'tristate'},
-          {key:'derm_tested',label:'Testuar nga dermatologë',type:'tristate'},
-          {key:'alcohol_free',label:'Pa alkool',type:'tristate'},
-        ],
-        supplements:[
-          {key:'supp_type',label:'Lloji i suplementit',type:'select',options:['Vitamina','Mineral','Probiotik','Aminoacid','Yndyrna Omega','Herbale','Komplex']},
-          {key:'form',label:'Forma',type:'select',options:['Kapsulë','Tabletë','Pluhur','Lëng','Xhel','Çamçakëz']},
-          {key:'support',label:'Fusha e mbështetjes',type:'multiselect',options:['Imunitet','Energji','Stres','Gjumë','Lëkurë & Flokë','Shpinë & Kyçe','Tretje','Zemër','Sy']},
-          {key:'vegan',label:'Vegan',type:'tristate'},
-          {key:'dosage',label:'Sasia për porcion',type:'text',placeholder:'p.sh. 1 kapsulë'},
-          {key:'allergens',label:'Alergjenët',type:'text',placeholder:'p.sh. Gluten, Soja'},
-        ],
-        haircare:[
-          {key:'hair_type',label:'Lloji i flokëve',type:'multiselect',options:['Normale','Yndyrore','Të thata','Të dëmtuara','Të kaçurrela','Të holla']},
-          {key:'scalp_type',label:'Lloji i skalpit',type:'select',options:['Normal','Yndyror','I thatë','I ndjeshëm','Me luspa']},
-          {key:'hair_needs',label:'Nevojat e flokëve',type:'multiselect',options:['Hidratim','Riparim','Anti-rënie','Vëllim','Shkëlqim','Anti-luspa']},
-          {key:'parfume',label:'Parfumi',type:'tristate'},
-          {key:'sulfate_free',label:'Pa sulfate',type:'tristate'},
-          {key:'paraben_free',label:'Pa parabene',type:'tristate'},
-        ],
-        baby:[
-          {key:'age_group',label:'Grupmoshat',type:'multiselect',options:['0–3 muaj','3–6 muaj','6–12 muaj','1–3 vjeç','3+ vjeç']},
-          {key:'skin_type',label:'Lloji i lëkurës',type:'select',options:['Normale','E ndjeshme','E thatë']},
-          {key:'parfume',label:'Parfumi',type:'tristate'},
-          {key:'paraben_free',label:'Pa parabene',type:'tristate'},
-          {key:'derm_tested',label:'Testuar nga dermatologë',type:'tristate'},
-          {key:'zone',label:'Zona e përdorimit',type:'multiselect',options:['Fytyrë','Trup','Flokë','Të gjitha']},
-        ],
-        medical:[
-          {key:'product_subtype',label:'Lloji i produktit',type:'select',options:['Mbështetëse','Kompresive','Ortopedike','Diagnostike','Higjienike']},
-          {key:'material',label:'Materiali',type:'text',placeholder:'p.sh. Poliester, Elastan'},
-          {key:'body_zone',label:'Zona e trupit',type:'select',options:['Këmbë','Kyçi','Gjuri','Shpina','Koka','Dore']},
-          {key:'size',label:'Madhësia',type:'text',placeholder:'p.sh. S, M, L, XL'},
-          {key:'color',label:'Ngjyra',type:'text',placeholder:'p.sh. E bardhë, E zezë'},
-          {key:'compression',label:'Klasa e kompresionit',type:'select',options:['Klasa I (18–21 mmHg)','Klasa II (23–32 mmHg)','Klasa III (34–46 mmHg)']},
-        ],
-        general:[
-          {key:'usage_instructions',label:'Udhëzimet e përdorimit',type:'text',placeholder:'Si përdoret produkti?'},
-          {key:'storage',label:'Ruajtja',type:'text',placeholder:'p.sh. Ruaj në vend të thatë'},
-          {key:'notes',label:'Shënime',type:'text',placeholder:'Informacion shtesë'},
-        ],
-      };
-      return map[pt]||map.general;
+    function _specialValueControls(a,val) {
+      return `<div class="pe-chip-wrap" style="margin-bottom:6px">
+        <button type="button" class="pe-chip ${val==='unknown'?'selected':''}" onclick="PEditor.Attrs._setSpecial('${_escAtt(a.key)}','unknown')">E panjohur</button>
+        <button type="button" class="pe-chip ${val==='not_applicable'?'selected':''}" onclick="PEditor.Attrs._setSpecial('${_escAtt(a.key)}','not_applicable')">Nuk aplikohet</button>
+      </div>`;
     }
+
+    function _fallbackAttrs() { return []; }
 
     function _set(key,val) { _values[key]=val; _renderFiltersSidebar(); onFieldChange(); }
+
+    function _setSpecial(key,val) {
+      _values[key]=val;
+      _render();
+      onFieldChange();
+    }
+
+    function _setMeasurement(key,wrap) {
+      const amountEl=wrap?.querySelector('.pe-measurement-amount');
+      const unitEl=wrap?.querySelector('.pe-measurement-unit');
+      const message=wrap?.nextElementSibling;
+      const raw=amountEl?.value?.trim() || '';
+      const unit=unitEl?.value || '';
+      if (!raw && !unit) {
+        delete _values[key];
+        if (message) { message.hidden=true; message.textContent=''; }
+      } else if (!raw || !unit || !Number.isFinite(Number(raw))) {
+        if (message) {
+          message.hidden=false;
+          message.textContent='Plotësoni një sasi numerike dhe zgjidhni njësinë.';
+        }
+        _values[key]={amount:raw,unit};
+      } else {
+        _values[key]={amount:Number(raw),unit};
+        if (message) { message.hidden=true; message.textContent=''; }
+      }
+      _renderFiltersSidebar(); onFieldChange();
+    }
 
     function _toggleChip(key,opt,el) {
       if (!Array.isArray(_values[key])) _values[key]=[];
@@ -1778,7 +1805,9 @@ const PEditor = (() => {
     function _renderFiltersSidebar() {
       const content = document.getElementById('peFiltersContent');
       if (!content) return;
-      const pt = document.getElementById('peAttrType')?.value;
+      const groupSelect = document.getElementById('peAttrType');
+      const selectedType = document.getElementById('peProductTypeInfo')?.value;
+      const pt = selectedType || groupSelect?.value;
       let attrs = [];
       if (pt) {
         if (typeof ProductAttributes !== 'undefined') {
@@ -1802,7 +1831,8 @@ const PEditor = (() => {
       document.getElementById('peFiltersSidebar')?.removeAttribute('hidden');
       content.innerHTML=filled.map(a=>{
         const v=_values[a.key];
-        const display=Array.isArray(v)?v.join(', '):v;
+        const display=Array.isArray(v)?v.join(', '):
+          (v && typeof v==='object' && 'amount' in v ? `${v.amount} ${v.unit||''}`.trim() : v);
         return `<div class="pe-filter-sidebar-item">
           <span class="pe-filter-sidebar-label">${_escHtml(a.label)}</span>
           <span class="pe-filter-sidebar-val">${_escHtml(String(display))}</span>
@@ -1812,7 +1842,7 @@ const PEditor = (() => {
 
     function getAll() { return {..._values}; }
 
-    return {_render,_set,_toggleChip,_setTristate,_renderFiltersSidebar,getAll};
+    return {_render,_set,_setSpecial,_setMeasurement,_toggleChip,_setTristate,_renderFiltersSidebar,getAll};
   })();
 
   /* ══════════════════════════════════════════════════════════════════════

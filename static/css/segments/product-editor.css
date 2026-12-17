@@ -448,6 +448,8 @@
 .pe-attr-row { display: grid; grid-template-columns: 160px 1fr; gap: .75rem; align-items: start; padding: .6rem 0; border-bottom: 1px solid var(--pe-border); }
 .pe-attr-row:last-child { border-bottom: none; }
 .pe-attr-label { font-size: 13px; font-weight: 600; color: var(--pe-text); padding-top: .4rem; }
+.pe-measurement { display:grid; grid-template-columns:minmax(120px,1fr) minmax(110px,.65fr); gap:.5rem; max-width:360px; }
+.pe-field-message { margin-top:.4rem; color:#8a5a16; font-size:12px; line-height:1.4; }
 .pe-chip-wrap { display: flex; flex-wrap: wrap; gap: .35rem; }
 .pe-chip { padding: 4px 10px; border-radius: 20px; font-size: 13px; border: 1.5px solid var(--pe-border); background: var(--pe-white); color: var(--pe-text); cursor: pointer; transition: background .15s, border-color .15s, color .15s; user-select: none; }
 .pe-chip:hover    { border-color: var(--pe-green); color: var(--pe-green); background: var(--pe-green-light); }
@@ -523,6 +525,7 @@
   .pe-tab { font-size: 13px; padding: 10px 12px; }
   .pe-og-type-grid { grid-template-columns: repeat(2, 1fr); }
   .pe-attr-row { grid-template-columns: 1fr; gap: .3rem; }
+  .pe-measurement { grid-template-columns:minmax(0,1fr) minmax(100px,.7fr); max-width:none; }
 }
 
 /* ── Phase 3B.3 refinements ─────────────────────────────────────────────── */
