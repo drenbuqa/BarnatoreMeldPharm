@@ -7,6 +7,7 @@ from models.categories import CATEGORIES
 from models.banner import Banner
 from models.conversation import Conversation
 from services.discovery import search_result_contract
+from services.product_search import search_collection, serialize_match
 from services.product_taxonomy import (
     BADGE_PRIORITIES, public_characteristic_config, resolve_category,
     resolve_subcategory,
@@ -1358,9 +1359,8 @@ def search_api():
     structured_response = request.args.get('include_count') == '1'
     active_filter = request.args.get('filter', '').strip()
     base_filter = {'is_deleted': {'$ne': True}}
-    if active_filter == 'discount':
-        base_filter['discount_price'] = {'$gt': 0}
-    elif active_filter == 'best_seller':
+    discount_filter = active_filter == 'discount'
+    if active_filter == 'best_seller':
         base_filter['is_best_seller'] = True
 
     # An empty query powers the search discovery state. Prefer useful products,
@@ -1407,148 +1407,36 @@ def search_api():
         response = search_result_contract([], 0, limit) if structured_response else []
         return jsonify(response)
     else:
-        import re as _re2
-
-        # ── Normalise query ──────────────────────────────────────────────────
-        # Albanian users often omit diacritics (ë→e, ç→c). Build patterns
-        # that accept both forms so "Suplemente" is found when typing "suplemente"
-        # and vice-versa.
-        def _diacritic_pattern(term):
-            out = []
-            for c in term.lower():
-                if c == 'e':   out.append('[eë]')
-                elif c == 'c': out.append('[cç]')
-                elif c == 'a': out.append('[aä]')
-                else:          out.append(_re2.escape(c))
-            return ''.join(out)
-
-        tokens = [t for t in _re2.split(r'\s+', query.strip()) if len(t) >= 2]
-        if not tokens:
-            response = search_result_contract([], 0, limit) if structured_response else []
-            return jsonify(response)
-
-        # ── Broad fetch: any token hits any searchable field ─────────────────
-        # We fetch a wide pool and rank in Python — this is more flexible than
-        # requiring every token to be present (AND), which misses partial matches.
-        or_clauses = []
-        for t in tokens:
-            pat = _diacritic_pattern(t)
-            or_clauses.append({"name":         {"$regex": pat, "$options": "i"}})
-            or_clauses.append({"brand":        {"$regex": pat, "$options": "i"}})
-            or_clauses.append({"category":     {"$regex": pat, "$options": "i"}})
-            or_clauses.append({"subcategory":  {"$regex": pat, "$options": "i"}})
-            or_clauses.append({"description":  {"$regex": pat, "$options": "i"}})
-            or_clauses.append({"sku":                      {"$regex": pat, "$options": "i"}})
-            or_clauses.append({"variants.sku":             {"$regex": pat, "$options": "i"}})
-            or_clauses.append({"option_groups.values.sku": {"$regex": pat, "$options": "i"}})
-
-        search_filter = {**base_filter, "$or": or_clauses}
-        total_count = mongo.db.products.count_documents(search_filter)
-        raw = list(mongo.db.products.find(
-            search_filter,
-            {"name": 1, "brand": 1, "category": 1, "subcategory": 1,
-             "description": 1, "price": 1, "discount_price": 1,
-             "image_url": 1, "size": 1, "is_best_seller": 1,
-             "is_pharmacist_choice": 1, "offer_status": 1,
-             "discount_from": 1, "in_stock": 1, "favorites": 1}
-        ).limit(limit * 6))
-
-        # ── Score in Python ──────────────────────────────────────────────────
-        # Field weights: name > brand > category/subcategory > description
-        # Bonus: all tokens matched (+20), exact full-name match (+30),
-        #        best-seller/pharmacist-choice (+3/+2), in-stock (+5)
-        def _score(p):
-            sc = 0
-            full_q = query.lower()
-            fields = {
-                'name':        (p.get('name')        or '', 10),
-                'brand':       (p.get('brand')       or '',  6),
-                'category':    (p.get('category')    or '',  3),
-                'subcategory': (p.get('subcategory') or '',  3),
-                'description': (p.get('description') or '',  1),
-            }
-            matched_tokens = 0
-            for tok in tokens:
-                pat = _re2.compile(_diacritic_pattern(tok), _re2.I)
-                tok_hit = False
-                for field_val, weight in fields.values():
-                    if pat.search(field_val):
-                        sc += weight
-                        tok_hit = True
-                if tok_hit:
-                    matched_tokens += 1
-            # Bonus: every token matched (high-precision result)
-            if matched_tokens == len(tokens):
-                sc += 20
-            # Bonus: exact full query appears in name
-            name_lower = (p.get('name') or '').lower()
-            if full_q in name_lower:
-                sc += 30
-            # Bonus: name starts with query (prefix match)
-            elif name_lower.startswith(full_q):
-                sc += 15
-            if p.get('is_best_seller'):       sc += 3
-            if p.get('is_pharmacist_choice'): sc += 2
-            if p.get('in_stock') is not False: sc += 5
-            return sc
-
-        scored = sorted(raw, key=_score, reverse=True)
-        products = scored[:limit]
-
-        # ── Fuzzy fallback ───────────────────────────────────────────────────
-        # If exact/regex search returned too few results, do a similarity pass
-        # over all product names using difflib. This catches typos like
-        # "blemishi" → "blemish", "calcuim" → "calcium", etc.
-        if len(products) < 4 and len(query) >= 4:
-            from difflib import SequenceMatcher
-
-            def _tok_sim(query_tok, text):
-                """Best similarity of query_tok against any word in text."""
-                if not text:
-                    return 0.0
-                words = _re2.split(r'\s+', text.lower())
-                candidates = [w for w in words + [text.lower()] if w]
-                if not candidates:
-                    return 0.0
-                return max(
-                    SequenceMatcher(None, query_tok.lower(), w).ratio()
-                    for w in candidates
-                )
-
-            def _fuzzy_score(p):
-                name  = (p.get('name')  or '').lower()
-                brand = (p.get('brand') or '').lower()
-                total = 0.0
-                for tok in tokens:
-                    best = max(_tok_sim(tok, name), _tok_sim(tok, brand) * 0.6)
-                    total += best
-                return total / len(tokens)
-
-            already_ids = {str(p['_id']) for p in products}
-            # Light projection — fetch names/brands only for fast comparison
-            all_light = list(mongo.db.products.find(
-                base_filter,
-                {'name': 1, 'brand': 1}
+        search = search_collection(
+            mongo.db.products,
+            query,
+            base_filter=base_filter,
+            page=1,
+            page_size=limit,
+            sort='relevance',
+            discount_only=discount_filter,
+        )
+        results = [serialize_match(match) for match in search['matches']]
+        if structured_response:
+            brands = sorted({item['brand'] for item in results if item.get('brand')})
+            categories = sorted({item['category'] for item in results if item.get('category')})
+            return jsonify(search_result_contract(
+                results,
+                search['total_count'],
+                search['page_size'],
+                page=search['page'],
+                total_pages=search['total_pages'],
+                query=search['query']['raw'],
+                interpreted_query=search['query']['normalized'],
+                correction_suggestion=search['correction_suggestion'],
+                matching_brands=brands,
+                matching_categories=categories,
+                suggestions=[],
+                empty_result=search['total_count'] == 0,
+                search_version=search['version'],
             ))
-            fuzzy_hits = [
-                p for p in all_light
-                if str(p['_id']) not in already_ids
-                and _fuzzy_score(p) >= 0.75
-            ]
-            if fuzzy_hits:
-                total_count += len(fuzzy_hits)
-                fuzzy_hits.sort(key=_fuzzy_score, reverse=True)
-                fuzzy_ids = [p['_id'] for p in fuzzy_hits[:limit - len(products)]]
-                fuzzy_full = list(mongo.db.products.find(
-                    {'_id': {'$in': fuzzy_ids}, 'is_deleted': {'$ne': True}},
-                    {"name": 1, "brand": 1, "category": 1, "subcategory": 1,
-                     "description": 1, "price": 1, "discount_price": 1,
-                     "image_url": 1, "size": 1, "is_best_seller": 1,
-                     "is_pharmacist_choice": 1, "offer_status": 1,
-                     "discount_from": 1, "in_stock": 1, "favorites": 1}
-                ))
-                products = products + fuzzy_full
-    
+        return jsonify(results)
+
     products = _apply_active_promo(products)
 
     results = []

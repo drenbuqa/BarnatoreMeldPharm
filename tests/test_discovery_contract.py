@@ -5,6 +5,7 @@ from bson import ObjectId
 from flask import Flask
 
 import routes.main as main_module
+import models.product as product_module
 
 
 class _Cursor:
@@ -41,7 +42,7 @@ def _rows(count=16):
     } for index in range(count)]
 
 
-def test_search_route_returns_authoritative_323_count_with_16_item_page(monkeypatch):
+def test_search_route_returns_exact_ranked_count_with_16_item_page(monkeypatch):
     products = _Products(_rows(), total=323)
     monkeypatch.setattr(main_module, "mongo", SimpleNamespace(db=SimpleNamespace(products=products)))
     monkeypatch.setattr(main_module, "_apply_active_promo", lambda rows: rows)
@@ -52,7 +53,9 @@ def test_search_route_returns_authoritative_323_count_with_16_item_page(monkeypa
     payload = response.get_json()
     assert len(payload["products"]) == 16
     assert payload["page_size"] == 16
-    assert payload["total_count"] == 323
+    assert payload["total_count"] == 16
+    assert payload["search_version"] == "5d.1.2"
+    assert payload["total_pages"] == 1
     assert all("discovery_metadata" not in product for product in payload["products"])
 
 
@@ -65,3 +68,29 @@ def test_legacy_search_consumers_still_receive_an_array(monkeypatch):
     with app.test_request_context("/api/search?q=serum&limit=16"):
         response = main_module.search_api()
     assert isinstance(response.get_json(), list)
+
+
+def test_search_api_and_product_listing_share_variant_and_filter_results(monkeypatch):
+    rows = [{
+        "_id": ObjectId(), "name": "Example", "brand": "Brand", "category": "Test",
+        "subcategory": "Test", "price": 18.05, "in_stock": True,
+        "variants": [
+            {"id":"v200", "attributes":{"Volume":"200 ml"}, "price":18.05, "in_stock":True},
+            {"id":"v400", "attributes":{"Volume":"400 ml"}, "price":26.30, "in_stock":True},
+        ],
+    }]
+    collection = _Products(rows, total=1)
+    db = SimpleNamespace(products=collection)
+    monkeypatch.setattr(main_module, "mongo", SimpleNamespace(db=db))
+    monkeypatch.setattr(product_module, "mongo", SimpleNamespace(db=db))
+    monkeypatch.setattr(product_module.Product, "revert_expired_offers", staticmethod(lambda: None))
+    app = Flask(__name__)
+    with app.test_request_context("/api/search?q=Example%20400ml&limit=16&include_count=1"):
+        api_payload = main_module.search_api().get_json()
+    listing, _, total = product_module.Product.get_paginated(
+        page=1, per_page=16, search_query="Example 400ml", min_price=25,
+    )
+    assert api_payload["total_count"] == total == 1
+    assert api_payload["products"][0]["matched_variant"]["id"] == "v400"
+    assert listing[0]["matched_variant"]["id"] == "v400"
+    assert listing[0]["price"] == api_payload["products"][0]["price"] == 26.30

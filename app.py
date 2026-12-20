@@ -39,7 +39,10 @@ oauth = OAuth()
 # Never let a file from the Docker build context override those secrets.
 if not os.getenv('FLY_APP_NAME') and not os.getenv('RENDER'):
     load_dotenv(override=False)
-    load_dotenv('.env.local', override=True)
+    # Explicit shell/test configuration must win over local convenience values.
+    # This also prevents isolated integration tests from silently connecting to
+    # the URI stored in .env.local.
+    load_dotenv('.env.local', override=False)
 
 app = Flask(__name__)
 app.config['TEMPLATES_AUTO_RELOAD'] = True

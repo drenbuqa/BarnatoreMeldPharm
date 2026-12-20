@@ -1,0 +1,19 @@
+{
+  "version": "5d.1",
+  "status": "reviewed_active",
+  "rules": [
+    {"source": "larosh", "target": "la roche posay", "type": "brand_alias"},
+    {"source": "la roche", "target": "la roche posay", "type": "brand_alias"},
+    {"source": "larocheposay", "target": "la roche posay", "type": "brand_alias"},
+    {"source": "cera ve", "target": "cerave", "type": "brand_alias"},
+    {"source": "efaclar", "target": "effaclar", "type": "product_line_spelling"},
+    {"source": "krem dielli", "target": "dielli", "type": "product_type_alias"},
+    {"source": "shampo kunder zbokthit", "target": "dandruff", "type": "product_type_alias"},
+    {"source": "vitamina d3", "target": "vitamin d3", "type": "ingredient_alias"},
+    {"source": "magnez", "target": "magnesium", "type": "ingredient_translation"},
+    {"source": "lekure e thate", "target": "dry skin", "type": "customer_terminology_translation"},
+    {"source": "sy", "target": "eye", "type": "product_area_translation"},
+    {"source": "krem per sy", "target": "eye cream", "type": "product_type_translation"}
+  ],
+  "notes": "Only explicitly reviewed rules are active. The Phase 5D 250-entry proposal remains inactive."
+}

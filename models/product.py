@@ -2,6 +2,7 @@ from .db import mongo
 from bson import ObjectId
 from datetime import datetime
 import time
+from services.product_search import apply_match_display, search_collection
 
 class Product:
     _expired_offer_cleanup_interval_seconds = 900
@@ -211,7 +212,7 @@ class Product:
                 else:
                     query["$or"] = brand_or
 
-        if no_discount:
+        if no_discount and not search_query:
             query.setdefault("$and", []).append({"$or": [
                 {"discount_price": {"$exists": False}},
                 {"discount_price": None},
@@ -222,7 +223,7 @@ class Product:
         # are combined with OR — selecting multiple shows products matching ANY of them.
         _label_conds: list[dict] = []
 
-        if discount_only:
+        if discount_only and not search_query:
             from datetime import datetime as _dt
             _now = _dt.now()
             _label_conds.append({"$and": [
@@ -269,64 +270,30 @@ class Product:
                 pass
 
         if search_query:
-            import re
-            
-            # Fuzzy match: split by spaces and require all parts to be present somewhere
-            if ',' in search_query: # Multi-query support (e.g. "Vichy 89, CeraVe cleanser")
-                full_terms = [t.strip() for t in search_query.split(',') if t.strip()]
-                or_conditions = []
-                for full_t in full_terms:
-                    parts = [p for p in full_t.split() if p]
-                    and_parts = []
-                    for part in parts:
-                        escaped_part = re.escape(part)
-                        part_cond = {
-                            "$or": [
-                                {"name": {"$regex": escaped_part, "$options": "i"}},
-                                {"brand": {"$regex": escaped_part, "$options": "i"}},
-                                {"category": {"$regex": escaped_part, "$options": "i"}},
-                                {"subcategory": {"$regex": escaped_part, "$options": "i"}},
-                                {"description": {"$regex": escaped_part, "$options": "i"}},
-                                {"sku": {"$regex": escaped_part, "$options": "i"}},
-                                {"variants.sku": {"$regex": escaped_part, "$options": "i"}},
-                                {"option_groups.values.sku": {"$regex": escaped_part, "$options": "i"}}
-                            ]
-                        }
-                        and_parts.append(part_cond)
-                    or_conditions.append({"$and": and_parts})
-                search_filter = {"$or": or_conditions}
-            else:
-                parts = [p for p in search_query.split() if p]
-                if parts:
-                    and_parts = []
-                    for part in parts:
-                        escaped_part = re.escape(part)
-                        part_cond = {
-                            "$or": [
-                                {"name": {"$regex": escaped_part, "$options": "i"}},
-                                {"brand": {"$regex": escaped_part, "$options": "i"}},
-                                {"category": {"$regex": escaped_part, "$options": "i"}},
-                                {"subcategory": {"$regex": escaped_part, "$options": "i"}},
-                                {"description": {"$regex": escaped_part, "$options": "i"}},
-                                {"sku": {"$regex": escaped_part, "$options": "i"}},
-                                {"variants.sku": {"$regex": escaped_part, "$options": "i"}},
-                                {"option_groups.values.sku": {"$regex": escaped_part, "$options": "i"}}
-                            ]
-                        }
-                        and_parts.append(part_cond)
-                    search_filter = {"$and": and_parts}
-                else:
-                    search_filter = {}
+            search = search_collection(
+                mongo.db.products,
+                search_query,
+                base_filter=query,
+                page=page,
+                page_size=per_page,
+                sort=sort or 'relevance',
+                min_price=min_price,
+                max_price=max_price,
+                discount_only=discount_only,
+                no_discount=no_discount,
+            )
+            products = []
+            for match in search['matches']:
+                product = apply_match_display(match.product, match)
+                product['_id'] = str(product['_id'])
+                product['search_score'] = match.score
+                products.append(product)
+            return (
+                Product._decorate_products(products),
+                search['total_pages'],
+                search['total_count'],
+            )
 
-            if search_filter:
-                if "$and" not in query:
-                    query["$and"] = []
-                # if there is already an active $or (like from no_discount), move it to $and
-                if "$or" in query:
-                    existing_or = query.pop("$or")
-                    query["$and"].append({"$or": existing_or})
-                query["$and"].append(search_filter)
-            
         # Determine sort order
         # Default: "featured" — deterministic quality score so pagination is stable (no duplicates)
         sort_dict = {"_final_score": -1}

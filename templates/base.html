@@ -1618,11 +1618,12 @@
   };
   document.addEventListener('DOMContentLoaded', window.hpInitUrgency);
 })();
-function hpAddToCart(btn, productId) {
+function hpAddToCart(btn, productId, variantId) {
   if (btn.disabled) return;
   btn.disabled = true;
   var fd = new FormData();
   fd.append('quantity', '1');
+  if (variantId) fd.append('variant_id', variantId);
   var csrfMeta = document.querySelector('meta[name="csrf-token"]');
   if (csrfMeta) fd.append('csrf_token', csrfMeta.content);
   // Show spinner in icon position after brief delay (avoids flash on fast responses)

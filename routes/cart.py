@@ -178,6 +178,9 @@ def view_cart():
             total_savings += item_savings
 
             product['quantity'] = qty_int
+            # Keep every rendered cart price tied to the selected variant.
+            product['price'] = price
+            product['discount_price'] = discount_price
             product['item_total'] = item_total
             product['item_savings'] = item_savings
             product['display_price'] = pricing['unit_price']
@@ -215,19 +218,31 @@ def view_cart():
 @cart_bp.route('/add/<product_id>', methods=['POST'])
 def add_to_cart(product_id):
     cart = session.get('cart', {})
-    quantity = int(request.form.get('quantity', 1))
+    quantity = max(1, int(request.form.get('quantity', 1)))
     variant_id = request.form.get('variant_id', '').strip() or None
 
-    # Check that variant exists and is in stock when provided
+    def reject_add(message):
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return jsonify({'success': False, 'message': message}), 409
+        flash(message, 'warning')
+        return redirect(request.referrer or url_for('cart.view_cart'))
+
+    # Re-read current catalogue state. Client-side price and stock are never trusted.
+    product = Product.get_by_id(product_id)
+    if not product or product.get('is_deleted') is True:
+        return reject_add('Produkti nuk është më i disponueshëm.')
     if variant_id:
-        product = Product.get_by_id(product_id)
-        if product:
-            v = Product.get_variant_by_id(product, variant_id)
-            if v and v.get('in_stock') is False:
-                if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-                    return jsonify({'success': False, 'message': 'Kjo zgjedhje është jashtë stokut.'})
-                flash('Kjo zgjedhje është jashtë stokut.', 'warning')
-                return redirect(request.referrer or url_for('cart.view_cart'))
+        v = Product.get_variant_by_id(product, variant_id)
+        if not v:
+            return reject_add('Kjo zgjedhje nuk ekziston më. Ju lutem zgjidheni përsëri.')
+        if v.get('in_stock') is False:
+            return reject_add('Kjo zgjedhje është jashtë stokut.')
+        # Forces current variant price/discount evaluation before the cart mutates.
+        _effective_price(product, variant_id)
+    elif product.get('variants'):
+        return reject_add('Ju lutem zgjidhni madhësinë ose variantin para se ta shtoni në shportë.')
+    elif product.get('in_stock') is False:
+        return reject_add('Ky produkt është jashtë stokut.')
 
     cart_key = make_cart_key(product_id, variant_id)
 

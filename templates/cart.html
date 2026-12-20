@@ -59,7 +59,7 @@
                                     <span class="old-price"
                                         style="text-decoration: line-through; color: #94a3b8; font-size: 0.85rem; margin-left: 5px;">€{{ "%.2f"|format(item.price) }}</span>
                                     {% else %}
-                                    <span>€{{ "%.2f"|format(item.price) }}</span>
+                                    <span>€{{ "%.2f"|format(item.display_price) }}</span>
                                     {% endif %}
                                 </div>
                             </td>
@@ -167,7 +167,7 @@
                             <span class="old-price"
                                 style="text-decoration: line-through; color: #94a3b8; font-size: 0.75rem; margin-left: 5px;">€{{ "%.2f"|format(item.price) }}</span>
                             {% else %}
-                            <span>€{{ "%.2f"|format(item.price) }}</span>
+                            <span>€{{ "%.2f"|format(item.display_price) }}</span>
                             {% endif %}
                         </div>
 

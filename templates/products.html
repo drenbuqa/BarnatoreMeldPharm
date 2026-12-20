@@ -464,7 +464,7 @@
                     {% elif product.labels and 'new_arrival' in product.labels %}{% set _ = pg_badges.append(('Risi', 'new-arrival-badge')) %}
                     {% elif product.is_pharmacist_choice %}{% set _ = pg_badges.append(('Zgjedhja e farmacistit', 'pharmacist-badge')) %}
                     {% elif product.is_best_seller %}{% set _ = pg_badges.append(('Më i shituri', 'best-seller-badge')) %}{% endif %}
-                    <div class="hp-card fade-in-section{% if product.auto_oct_discount %} hp-card--oct{% endif %}" data-href="{{ url_for('main.product_detail', product_id=product._id) }}" onclick="window.location.href=this.dataset.href">
+                    <div class="hp-card fade-in-section{% if product.auto_oct_discount %} hp-card--oct{% endif %}" data-href="{{ product.product_url or url_for('main.product_detail', product_id=product._id) }}" onclick="window.location.href=this.dataset.href">
                         <div class="hp-card-img">
                             <div class="badge-stack">
                                 {% for btext, bclass in pg_badges[:1] %}
@@ -513,7 +513,7 @@
                             </div>
                         </div>
                         {% if product.in_stock != False %}
-                        <button class="hp-card-atc" onclick="event.stopPropagation(); hpAddToCart(this, '{{ product._id }}')">
+                        <button class="hp-card-atc" onclick="event.stopPropagation(); hpAddToCart(this, '{{ product._id }}', '{{ (product.direct_add_variant_id or '')|e }}')">
                             <span class="hp-atc-label"><span class="iconify" data-icon="lucide:shopping-cart" data-width="15" data-height="15"></span> Shto në shportë</span>
                             <span class="hp-atc-done"><i class="fas fa-check"></i> U shtua</span>
                         </button>

@@ -1585,6 +1585,7 @@
     try { productVariants = JSON.parse(document.getElementById('product-variants-json').textContent) || []; } catch(e) {}
 
     let selectedVariantId = null;
+    const requestedVariantId = new URLSearchParams(window.location.search).get('variant');
 
     // Capture original gallery images at page load for restoration
     const ORIG_GALLERY = [];
@@ -1834,6 +1835,7 @@
     function updateURL() {
         try {
             const params = new URLSearchParams();
+            if (selectedVariantId) params.set('variant', selectedVariantId);
             Object.entries(selections).forEach(([k,v]) => { if (v) params.set(k.toLowerCase(), v); });
             const q = params.toString();
             history.replaceState({}, '', q ? '?' + q : window.location.pathname);
@@ -1889,7 +1891,13 @@
     };
 
     if (productVariants.length > 0) {
-        if (hasSizeDimension()) {
+        const requestedVariant = requestedVariantId
+            ? productVariants.find(v => String(v.id) === requestedVariantId)
+            : null;
+        if (requestedVariant) {
+            getAttrTypes().forEach(t => { selections[t] = (requestedVariant.attributes||{})[t]; });
+            renderVariantUI();
+        } else if (hasSizeDimension()) {
             // Shoe-size products: no auto-selection — user must choose explicitly
             renderVariantUI();
         } else {
