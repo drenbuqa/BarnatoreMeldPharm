@@ -32,7 +32,7 @@ if(maxPrice&&maxPrice.value){urlParams.set('max_price',maxPrice.value);}else{url
 const discountOnly=document.getElementById('discount-only-filter');if(discountOnly&&discountOnly.checked)urlParams.set('discount_only','true');const bestSellers=document.getElementById('best-seller-filter');if(bestSellers&&bestSellers.checked)urlParams.set('best_sellers','true');const pharmacistChoice=document.getElementById('pharmacist-choice-filter');if(pharmacistChoice&&pharmacistChoice.checked)urlParams.set('pharmacist_choice','true');urlParams.set('ajax','1');urlParams.set('page',page);urlParams.set('per_page',String(perPage));urlParams.set('seed',window._shopSeed);if(!isLoadMore){window.renderSkeletons(productGrid,perPage);}else{window.renderSkeletons(productGrid,columns,true);if(loadMoreBtn){loadMoreBtn.disabled=true;loadMoreBtn.innerHTML='<span>Duke ngarkuar...</span><i class="fas fa-spinner fa-spin"></i>';}}
 const currentPath=window.location.pathname.includes('/products')?window.location.pathname:'/products';const mobileBtn=document.getElementById('closeSidebarAlt');if(mobileBtn){mobileBtn.innerHTML='Duke u ngarkuar... <i class="fas fa-spinner fa-spin ml-2"></i>';}
 fetch(`${currentPath}?${urlParams.toString()}`).then(res=>res.json()).then(data=>{const skeletons=productGrid.querySelectorAll('.skeleton-card');skeletons.forEach(s=>s.remove());if(isLoadMore){if(data.products&&data.products.length>0){window.appendProducts(data.products,productGrid);if(loadMoreBtn)loadMoreBtn.setAttribute('data-page',page);}}else{window.renderProducts(data.products,productGrid);if(loadMoreBtn)loadMoreBtn.setAttribute('data-page','1');if(!document.getElementById('shopSidebar')?.classList.contains('active'))window.scrollTo({top:0,behavior:'smooth'});}
-window._shopTotalPages=data.total_pages||1;if(data.seed!=null)window._shopSeed=String(data.seed);window.updateResultsCount(data.total_count);const mobileBtn=document.getElementById('closeSidebarAlt');if(mobileBtn){mobileBtn.innerHTML=`Shiko ${data.total_count || 0} Produkte`;}
+window._shopTotalPages=data.total_pages||1;if(data.seed!=null)window._shopSeed=String(data.seed);window.updateResultsCount(data.total_count);document.dispatchEvent(new CustomEvent('meld:shop-results',{detail:data}));const mobileBtn=document.getElementById('closeSidebarAlt');if(mobileBtn){mobileBtn.innerHTML=`Shiko ${data.total_count || 0} Produkte`;}
 if(data.brand_counts){window._fspBrandCountsRuntime=data.brand_counts;if(window._fspRefreshBrandCounts)window._fspRefreshBrandCounts();}
 if(data.cat_counts){var _tAll=Object.values(data.cat_counts).reduce(function(s,n){return s+n;},0);document.querySelectorAll('#fspCatScreen .fsp-cat-item[data-cat]').forEach(function(b){var c=data.cat_counts[b.dataset.cat]||0;var e=b.querySelector('.fsp-cat-cnt');if(e)e.textContent=c;});document.querySelectorAll('#fspCatScreen .fsp-cat-item:not([data-cat]) .fsp-cat-cnt').forEach(function(e){e.textContent=_tAll;});document.querySelectorAll('#fsdSidebar .fsd-cat-main[data-cat]').forEach(function(b){var c=data.cat_counts[b.dataset.cat]||0;var e=b.querySelector('.fsd-cnt');if(e)e.textContent=c;document.querySelectorAll('.fsd-subcats .fsd-subcat-row[data-sub=""][data-cat="'+b.dataset.cat+'"] .fsd-cnt').forEach(function(se){se.textContent=c;});});document.querySelectorAll('#fsdSidebar [data-cat="all"] .fsd-cnt').forEach(function(e){e.textContent=_tAll;});var _subHd=document.querySelector('#fspCatScreen .fsp-sub-hd-sub');if(_subHd)_subHd.textContent=_tAll+' produkte gjithsej';}
 if(data.subcat_counts){document.querySelectorAll('#fspSubcatBody [data-subcat]').forEach(function(b){var c=data.subcat_counts[b.dataset.subcat]||0;var e=b.querySelector('.fsp-sub-cnt');if(e)e.textContent=c;});document.querySelectorAll('#fsdSidebar .fsd-subcat-row[data-sub]').forEach(function(b){if(!b.dataset.sub)return;var c=data.subcat_counts[b.dataset.sub]||0;var e=b.querySelector('.fsd-cnt');if(e)e.textContent=c;});}
@@ -304,3 +304,31 @@ document.addEventListener('click',(event)=>{const chip=event.target.closest('.su
 updateDynamicSuggestions(lastMsg||'default',false);setTimeout(()=>{if(refreshBtn)refreshBtn.classList.remove('spinning');},500);};window.hideSuggestions=function(){const container=document.getElementById('suggestionsContainer');if(container)container.style.display='none';};window.filterConversations=function(searchTerm){const items=document.querySelectorAll('.conversation-item');const term=searchTerm.toLowerCase().trim();items.forEach(item=>{const title=item.querySelector('.conversation-title')?.textContent.toLowerCase()||'';const preview=item.querySelector('.conversation-preview')?.textContent.toLowerCase()||'';if(term===''||title.includes(term)||preview.includes(term)){item.style.display='flex';}else{item.style.display='none';}});};function updateConversationCount(){const countEl=document.getElementById('conversationCount');if(countEl){const count=chatbotState.conversations?.length||0;countEl.textContent=`${count} bised${count === 1 ? 'ë' : 'a'}`;}}
 const originalUpdateConversationUI=updateConversationUI;updateConversationUI=function(){originalUpdateConversationUI();updateConversationCount();};const originalSendChatbotMessage=sendChatbotMessage;sendChatbotMessage=async function(messageOverride=null){const input=document.getElementById('chatbotInput');const message=String(messageOverride!==null?messageOverride:input?.value).trim();if(message){updateDynamicSuggestions(message,true);}
 await originalSendChatbotMessage(messageOverride);setTimeout(()=>{const messages=document.querySelectorAll('.chatbot-message.bot');if(messages.length>0){const lastMsg=messages[messages.length-1].querySelector('.message-bubble')?.textContent||'';updateDynamicSuggestions(lastMsg,false);}},100);};
+
+// Keep all dynamically rendered cards on the server-resolved variant contract.
+// This adapter changes only navigation and cart identity; pricing, images and
+// selection eligibility remain authoritative response fields.
+(function installVariantSafeDynamicCards() {
+  const renderCard = window.createProductCardHtml;
+  if (typeof renderCard !== 'function') return;
+  window.createProductCardHtml = function createVariantSafeProductCard(product) {
+    const template = document.createElement('template');
+    template.innerHTML = renderCard(product).trim();
+    const card = template.content.querySelector('.hp-card');
+    if (!card) return template.innerHTML;
+    card.dataset.href = product.product_url || `/product/${product.id}`;
+    const addButton = card.querySelector('.hp-card-atc');
+    if (addButton) {
+      const directVariantId = product.direct_add_allowed && product.direct_add_variant_id
+        ? String(product.direct_add_variant_id)
+        : '';
+      addButton.dataset.productId = String(product.id);
+      addButton.dataset.variantId = directVariantId;
+      addButton.setAttribute(
+        'onclick',
+        "event.stopPropagation();hpAddToCart(this,this.dataset.productId,this.dataset.variantId)"
+      );
+    }
+    return template.innerHTML;
+  };
+})();

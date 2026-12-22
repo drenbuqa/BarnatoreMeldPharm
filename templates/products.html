@@ -2,6 +2,7 @@
 
 {% block page_title %}Produktet{% if request.args.get('category') and request.args.get('category') != 'all' %} — {{ request.args.get('category') }}{% endif %} | Barnatore Meld Pharm{% endblock %}
 {% block meta_description %}Shfleto të gjitha produktet farmaceutike dhe kozmetike origjinale. Eucerin, La Roche-Posay, Vichy, CeraVe dhe shumë të tjera — dërgim falas mbi 30€ në Kosovë.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/segments/search-results.css', v=1) }}">{% endblock %}
 
 {% block content %}
 <section class="section shop-section">
@@ -409,6 +410,23 @@
 
             <!-- Main Shop Content -->
             <main class="shop-main-content">
+                {% if search_query %}
+                <section class="search-results-summary" data-search-results-summary
+                         data-query="{{ search_query|e }}" data-display-query="{{ display_search_query|e }}">
+                    {% if correction_query %}
+                    <div class="search-correction-banner">
+                        <span>Rezultate për <strong>“{{ correction_query }}”</strong></span>
+                        <a href="{{ original_search_url }}">Kërko vetëm “{{ search_query }}”</a>
+                    </div>
+                    {% endif %}
+                    <div class="search-results-heading-row">
+                        <div>
+                            <h1>Rezultatet për “{{ display_search_query }}”</h1>
+                            <p><span data-search-total>{{ total_count }}</span> <span data-search-noun>{{ 'produkt' if total_count == 1 else 'produkte' }}</span></p>
+                        </div>
+                    </div>
+                </section>
+                {% endif %}
                 <div class="shop-controls-holder">
                 <div class="shop-controls-container">
                     <div class="results-count">
@@ -484,7 +502,9 @@
                         <div class="hp-card-body">
                             <span class="hp-card-brand">{{ product.brand if product.brand else product.category }}</span>
                             <span class="hp-card-name">{{ product.name }}</span>
-                            {% if product.variants and product.variants|length > 0 %}
+                            {% if product.displayed_variant %}
+                                {% if product.size %}<span class="hp-card-size">{{ product.size }}</span>{% endif %}
+                            {% elif product.variants and product.variants|length > 0 %}
                                 {% set og = (product.option_groups[0]) if product.option_groups and product.option_groups|length > 0 else none %}
                                 {% set og_type = og.get('type', 'volume') if og else 'volume' %}
                                 {% if og_type == 'color' %}
@@ -523,13 +543,22 @@
 
 
                     {% if not products %}
-                    <div class="shop-empty-state" style="grid-column:1/-1">
-                      <div class="shop-empty-icon"><i class="fas fa-filter"></i></div>
-                      <p class="shop-empty-title">Nuk u gjet asnjë produkt</p>
-                      <p class="shop-empty-sub">Filtrat e zgjedhur nuk përputhen me asnjë produkt.<br>Provo të ndryshosh ose të heqësh filtrat.</p>
-                      <a href="{{ url_for('main.products') }}" class="shop-empty-btn" onclick="if(window.resetAllProductFilters){event.preventDefault();resetAllProductFilters(event);}">
-                        <i class="fas fa-times-circle"></i> Pastro filtrat
-                      </a>
+                    <div class="search-results-empty" style="grid-column:1/-1" data-search-empty
+                         data-broader-query="{{ broader_query or '' }}" data-broader-url="{{ broader_search_url or '' }}"
+                         data-clear-filters-url="{{ clear_filters_url }}" data-has-filters="{{ 'true' if has_active_filters else 'false' }}">
+                      <span class="iconify search-results-empty-icon" data-icon="lucide:search-x"></span>
+                      <h2>Nuk u gjetën produkte</h2>
+                      {% if search_query %}
+                        <p>Nuk gjetëm rezultate për “{{ search_query }}”.</p>
+                        {% if has_active_filters %}<p>Filtrat aktivë mund të kenë hequr rezultatet e kërkimit.</p>
+                        {% elif broader_query %}<p>Provo të kërkosh pa madhësinë ose kontrollo drejtshkrimin.</p>
+                        {% else %}<p>Provo një emër tjetër ose kontrollo drejtshkrimin.</p>{% endif %}
+                      {% else %}<p>Filtrat e zgjedhur nuk përputhen me asnjë produkt.</p>{% endif %}
+                      <div class="search-results-empty-actions">
+                        {% if has_active_filters %}<a href="{{ clear_filters_url }}" class="search-recovery-primary">Pastro filtrat</a>{% endif %}
+                        {% if broader_query %}<a href="{{ broader_search_url }}" class="search-recovery-primary">Kërko “{{ broader_query }}”</a>{% endif %}
+                        {% if search_query %}<a href="{{ url_for('main.products') }}" class="search-recovery-secondary">Pastro kërkimin</a>{% endif %}
+                      </div>
                     </div>
                     {% endif %}
                 </div>
@@ -547,6 +576,7 @@
                     </div>
                 </div>
                 <script>window._shopTotalPages = {{ total_pages|default(1) }};window._shopSeed = '{{ seed }}';</script>
+                <script src="{{ url_for('static', filename='js/search-results.js', v=1) }}" defer></script>
             </main>
         </div>
     </div>

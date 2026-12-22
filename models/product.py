@@ -188,7 +188,7 @@ class Product:
 
 
     @staticmethod
-    def get_paginated(page=1, per_page=20, category=None, search_query=None, subcategory=None, sort=None, brand=None, min_price=None, max_price=None, discount_only=False, best_seller_only=False, no_discount=False, pharmacist_choice=False, offer_name=None, product_labels=None, seed=None):
+    def get_paginated(page=1, per_page=20, category=None, search_query=None, subcategory=None, sort=None, brand=None, min_price=None, max_price=None, discount_only=False, best_seller_only=False, no_discount=False, pharmacist_choice=False, offer_name=None, product_labels=None, seed=None, literal_search=False, return_search_meta=False):
         Product.revert_expired_offers()
         query = {"is_deleted": {"$ne": True}}
         if category and category != 'all':
@@ -281,6 +281,7 @@ class Product:
                 max_price=max_price,
                 discount_only=discount_only,
                 no_discount=no_discount,
+                literal=literal_search,
             )
             products = []
             for match in search['matches']:
@@ -288,11 +289,12 @@ class Product:
                 product['_id'] = str(product['_id'])
                 product['search_score'] = match.score
                 products.append(product)
-            return (
+            response = (
                 Product._decorate_products(products),
                 search['total_pages'],
                 search['total_count'],
             )
+            return (*response, search) if return_search_meta else response
 
         # Determine sort order
         # Default: "featured" — deterministic quality score so pagination is stable (no duplicates)

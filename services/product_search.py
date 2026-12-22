@@ -95,20 +95,28 @@ def split_query_phrases(query):
     return [part.strip() for part in re.split(r"\s*,\s*", raw) if part.strip()]
 
 
-def interpret_query(query):
-    raw = str(query or "").strip()[:MAX_QUERY_LENGTH]
+def clean_query_text(query):
+    """Return the customer-visible request value without changing its meaning."""
+    return re.sub(r"\s+", " ", str(query or "")).strip()[:MAX_QUERY_LENGTH]
+
+
+def interpret_query(query, *, literal=False):
+    raw = clean_query_text(query)
     normalized = normalize_text(raw)
-    exact_alias = APPROVED_ALIASES.get(normalized)
+    original_normalized = normalized
+    exact_alias = None if literal else APPROVED_ALIASES.get(normalized)
     if exact_alias:
         normalized = exact_alias
-    else:
+    elif not literal:
         for source, target in sorted(APPROVED_ALIASES.items(), key=lambda item: len(item[0]), reverse=True):
             if source == target or (target.startswith(source) and target in normalized): continue
             normalized = re.sub(rf"(?<!\w){re.escape(source)}(?!\w)", target, normalized)
     tokens = tokenize(normalized)
     if len(tokens) > 1:
         tokens = [token for token in tokens if token not in CONNECTOR_WORDS]
-    return {"raw":raw, "normalized":normalized, "tokens":tokens, "alias_applied":exact_alias}
+    return {"raw":raw, "normalized":normalized, "original_normalized":original_normalized,
+            "tokens":tokens, "alias_applied":exact_alias, "literal":bool(literal),
+            "allow_fuzzy":not literal}
 
 
 def _edit_distance_ok(query_token, candidate_token):
@@ -304,17 +312,19 @@ def _rank_product(product, intent, *, min_price=None, max_price=None, stock_only
     variant_indexes = [(v, _field_index(_variant_values(v))) for v in variants]
     parent_results = {
         token:_match_token(token, parent_protected if PROTECTED_RE.match(token)
-                           else parent_short if len(token) <= 2 else parent_shared)
+                           else parent_short if len(token) <= 2 else parent_shared,
+                           fuzzy=intent.get("allow_fuzzy", True))
         for token in query_tokens
     }
 
     eligible_raw = []; variant_constraint_used = False
     if variant_indexes:
-        token_has_variant = {t:any(_match_token(t, index) is not None for _, index in variant_indexes) for t in query_tokens}
+        token_has_variant = {t:any(_match_token(t, index, fuzzy=intent.get("allow_fuzzy", True)) is not None
+                                   for _, index in variant_indexes) for t in query_tokens}
         for variant, index in variant_indexes:
             scores = []; fuzzy = False; valid = True
             for token in query_tokens:
-                variant_result = _match_token(token, index)
+                variant_result = _match_token(token, index, fuzzy=intent.get("allow_fuzzy", True))
                 protected = bool(PROTECTED_RE.match(token))
                 shared_protected_identity = protected and parent_results[token] is not None and not token_has_variant[token]
                 constrained = bool(token_has_variant[token] or (protected and not shared_protected_identity))
@@ -380,10 +390,47 @@ def _rank_product(product, intent, *, min_price=None, max_price=None, stock_only
     return RankedProduct(product, score, matched, displayed, eligible, fuzzy_used)
 
 
+def _catalogue_spelling(query_intent, rows):
+    """Return a conservative customer-facing correction from actual matched fields."""
+    if not rows or query_intent.get("literal"):
+        return None
+    target = query_intent.get("alias_applied")
+    if target:
+        for row in rows:
+            for value in (row.product.get("brand"), row.product.get("name"), row.product.get("product_type")):
+                if value and normalize_text(value) == target:
+                    return str(value).strip()
+                for word in re.findall(r"[A-Za-zÀ-ž0-9+.-]+", str(value or "")):
+                    if normalize_text(word) == target:
+                        return word
+        return " ".join(part.capitalize() for part in target.split())
+    if not all(row.fuzzy for row in rows):
+        return None
+    query_tokens = query_intent.get("tokens") or []
+    if not query_tokens or any(PROTECTED_RE.match(token) for token in query_tokens):
+        return None
+    candidates = []
+    for row in rows[:8]:
+        for value in (row.product.get("name"), row.product.get("brand"), row.product.get("product_type")):
+            candidates.extend(re.findall(r"[A-Za-zÀ-ž0-9+.-]+", str(value or "")))
+    corrected = []
+    changed = False
+    for token in query_tokens:
+        ranked = sorted(((SequenceMatcher(None, token, normalize_text(candidate)).ratio(), candidate)
+                         for candidate in candidates if _edit_distance_ok(token, normalize_text(candidate))),
+                        reverse=True)
+        if ranked:
+            corrected.append(ranked[0][1]); changed = True
+        else:
+            corrected.append(token)
+    return " ".join(corrected) if changed else None
+
+
 def search_products(products, query, *, page=1, page_size=20, sort="relevance", min_price=None,
-                    max_price=None, stock_only=False, discount_only=False, no_discount=False, timings=None):
+                    max_price=None, stock_only=False, discount_only=False, no_discount=False, timings=None,
+                    literal=False):
     started = time.perf_counter(); phrases = split_query_phrases(query)
-    intents = [interpret_query(part) for part in phrases] or [interpret_query(query)]
+    intents = [interpret_query(part, literal=literal) for part in phrases] or [interpret_query(query, literal=literal)]
     interpretation_done = time.perf_counter(); ranked = []; matching_seconds = 0.0
     for product in products:
         if product.get("is_deleted") is True: continue
@@ -401,14 +448,14 @@ def search_products(products, query, *, page=1, page_size=20, sort="relevance", 
     elif sort == "newest": ranked.sort(key=lambda row:str(row.product.get("_id")), reverse=True)
     total = len(ranked); page = max(int(page or 1), 1); page_size = min(max(int(page_size or 20), 1), MAX_PAGE_SIZE)
     page_rows = ranked[(page-1)*page_size:page*page_size]
-    correction = page_rows[0].product.get("name") if page_rows and all(row.fuzzy for row in page_rows) else None
+    correction = _catalogue_spelling(intents[0], page_rows) if len(intents) == 1 else None
     finished = time.perf_counter()
     if timings is not None:
         timings.update({"interpretation_ms":(interpretation_done-started)*1000,
                         "matching_ms":matching_seconds*1000,
                         "ranking_pagination_ms":(finished-ranking_started)*1000,
                         "total_in_memory_ms":(finished-started)*1000})
-    return {"version":SEARCH_VERSION, "query":interpret_query(query), "matches":page_rows, "total_count":total,
+    return {"version":SEARCH_VERSION, "query":interpret_query(query, literal=literal), "matches":page_rows, "total_count":total,
             "page":page, "page_size":page_size, "total_pages":math.ceil(total/page_size) if total else 0,
             "correction_suggestion":correction}
 
@@ -422,13 +469,13 @@ SEARCH_PROJECTION = {"name":1,"brand":1,"category":1,"subcategory":1,"product_ty
 
 def search_collection(collection, query, *, base_filter=None, page=1, page_size=20, sort="relevance",
                       min_price=None, max_price=None, stock_only=False, discount_only=False,
-                      no_discount=False, timings=None):
+                      no_discount=False, timings=None, literal=False):
     mongo_filter = {"is_deleted":{"$ne":True}, **(base_filter or {})}
     retrieval_started = time.perf_counter(); products = list(collection.find(mongo_filter, SEARCH_PROJECTION))
     retrieval_done = time.perf_counter()
     result = search_products(products, query, page=page, page_size=page_size, sort=sort, min_price=min_price,
                              max_price=max_price, stock_only=stock_only, discount_only=discount_only,
-                             no_discount=no_discount, timings=timings)
+                             no_discount=no_discount, timings=timings, literal=literal)
     if timings is not None:
         timings["database_retrieval_ms"] = (retrieval_done-retrieval_started)*1000
         timings["candidate_count"] = len(products)
@@ -465,3 +512,57 @@ def serialize_match(row):
         "is_best_seller":bool(product.get("is_best_seller")),
         "is_pharmacist_choice":bool(product.get("is_pharmacist_choice")),
         "product_url":f"/product/{product.get('_id')}" + (f"?variant={display['id']}" if display.get("id") else "")}
+
+
+def serialize_listing_product(product, *, is_favorite=False):
+    """Serialize an already-resolved listing row without re-running variant logic.
+
+    Search rows have been resolved by ``apply_match_display``. Ordinary listing
+    rows intentionally remain parent-level. This adapter preserves that server
+    decision for every AJAX renderer instead of making the browser infer a
+    variant from price, order, or availability.
+    """
+    product_id = str(product.get("_id"))
+    variants = product.get("variants") or []
+    eligible_variants = product.get("eligible_variants") or []
+    displayed = product.get("displayed_variant")
+    direct_add_allowed = bool(product.get("direct_add_allowed", not variants))
+    direct_add_variant_id = product.get("direct_add_variant_id") if direct_add_allowed else None
+    return {
+        "id": product_id,
+        "name": product.get("name"),
+        "brand": product.get("brand", ""),
+        "price": product.get("price"),
+        "discount_price": product.get("discount_price"),
+        "offer_type": product.get("offer_type"),
+        "multi_buy_type": product.get("multi_buy_type"),
+        "offer_badge_text": product.get("offer_badge_text"),
+        "offer_detail_text": product.get("offer_detail_text"),
+        "image_url": product.get("image_url"),
+        "images": product.get("images", []),
+        "category": product.get("category"),
+        "subcategory": product.get("subcategory"),
+        "in_stock": product.get("in_stock", True),
+        "size": product.get("size", ""),
+        "is_best_seller": bool(product.get("is_best_seller")),
+        "is_pharmacist_choice": bool(product.get("is_pharmacist_choice")),
+        "featured": bool(product.get("featured")),
+        "labels": product.get("labels", []),
+        "is_favorite": bool(is_favorite),
+        "auto_oct_discount": bool(product.get("auto_oct_discount")),
+        "auto_bf_discount": bool(product.get("auto_bf_discount")),
+        "bf_badge_pct": product.get("bf_badge_pct"),
+        "display_price": product.get("display_price", product.get("price")),
+        "display_original_price": product.get("display_original_price"),
+        "discount_until": product.get("discount_until"),
+        "product_url": product.get("product_url") or f"/product/{product_id}",
+        "displayed_variant": displayed,
+        "matched_variant": product.get("matched_variant"),
+        "eligible_variant_ids": [
+            str(variant.get("id")) for variant in eligible_variants if variant.get("id") is not None
+        ],
+        "direct_add_allowed": direct_add_allowed,
+        "direct_add_variant_id": str(direct_add_variant_id) if direct_add_variant_id is not None else None,
+        "variant_selection_required": bool(product.get("variant_selection_required", bool(variants))),
+        "additional_variant_count": int(product.get("additional_variant_count") or max(0, len(variants) - 1)),
+    }

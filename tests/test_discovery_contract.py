@@ -94,3 +94,47 @@ def test_search_api_and_product_listing_share_variant_and_filter_results(monkeyp
     assert api_payload["products"][0]["matched_variant"]["id"] == "v400"
     assert listing[0]["matched_variant"]["id"] == "v400"
     assert listing[0]["price"] == api_payload["products"][0]["price"] == 26.30
+
+
+def test_search_api_exposes_correction_and_literal_original_override(monkeypatch):
+    rows = [{
+        "_id": ObjectId(), "name": "Effaclar Duo+M", "brand": "La Roche-Posay",
+        "category": "Dermokozmetikë", "subcategory": "Kundër Akneve",
+        "price": 25.7, "in_stock": True,
+    }]
+    products = _Products(rows, total=1)
+    monkeypatch.setattr(main_module, "mongo", SimpleNamespace(db=SimpleNamespace(products=products)))
+    monkeypatch.setattr(main_module, "_apply_active_promo", lambda values: values)
+    monkeypatch.setattr(main_module.Product, "_offer_is_active", staticmethod(lambda product: False))
+    app = Flask(__name__)
+    with app.test_request_context("/api/search?q=efaclar&limit=6&include_count=1"):
+        corrected = main_module.search_api().get_json()
+    with app.test_request_context("/api/search?q=efaclar&limit=6&include_count=1&original=1"):
+        literal = main_module.search_api().get_json()
+    assert corrected["total_count"] == 1
+    assert corrected["corrected_query"] == "Effaclar"
+    assert corrected["correction_applied"] is True
+    assert literal["total_count"] == 0
+    assert literal["literal_search"] is True
+    assert literal["corrected_query"] is None
+
+
+def test_search_api_only_broadens_safe_volume_suffixes(monkeypatch):
+    rows = [{
+        "_id": ObjectId(), "name": "Effaclar Gel", "brand": "La Roche-Posay",
+        "category": "Dermokozmetikë", "subcategory": "Pastrues për fytyrë",
+        "price": 18.05, "size": "400 ml", "in_stock": True,
+    }]
+    products = _Products(rows, total=1)
+    monkeypatch.setattr(main_module, "mongo", SimpleNamespace(db=SimpleNamespace(products=products)))
+    monkeypatch.setattr(main_module, "_apply_active_promo", lambda values: values)
+    monkeypatch.setattr(main_module.Product, "_offer_is_active", staticmethod(lambda product: False))
+    app = Flask(__name__)
+    with app.test_request_context("/api/search?q=Effaclar%20750ml&include_count=1"):
+        volume = main_module.search_api().get_json()
+    with app.test_request_context("/api/search?q=Effaclar%20500mg&include_count=1"):
+        strength = main_module.search_api().get_json()
+    assert volume["total_count"] == 0
+    assert volume["broader_query"] == "Effaclar"
+    assert strength["total_count"] == 0
+    assert strength["broader_query"] is None

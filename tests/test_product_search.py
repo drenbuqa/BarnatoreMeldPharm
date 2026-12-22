@@ -1,4 +1,7 @@
-from services.product_search import apply_match_display, interpret_query, normalize_text, search_products, serialize_match, split_query_phrases
+from services.product_search import (
+    apply_match_display, interpret_query, normalize_text, search_products,
+    serialize_listing_product, serialize_match, split_query_phrases,
+)
 
 
 def _product(identifier, name, **values):
@@ -33,9 +36,38 @@ def test_exact_identity_beats_secondary_signals_and_is_stable():
 
 def test_alias_and_conservative_typo_tolerance():
     rows = [_product("1", "Effaclar Duo", brand="La Roche-Posay")]
-    assert search_products(rows, "efaclar")["total_count"] == 1
-    assert search_products(rows, "effaclr")["total_count"] == 1
+    alias = search_products(rows, "efaclar")
+    typo = search_products(rows, "effaclr")
+    assert alias["total_count"] == 1
+    assert alias["correction_suggestion"] == "Effaclar"
+    assert typo["total_count"] == 1
+    assert typo["correction_suggestion"] == "Effaclar"
     assert search_products(rows, "larosh effaclar")["total_count"] == 1
+
+
+def test_original_query_override_disables_alias_and_fuzzy_expansion():
+    rows = [_product("1", "Effaclar Duo", brand="La Roche-Posay")]
+    assert search_products(rows, "efaclar", literal=True)["total_count"] == 0
+    assert search_products(rows, "effaclr", literal=True)["total_count"] == 0
+    exact = search_products(rows, "Effaclar", literal=True)
+    assert exact["total_count"] == 1
+    assert exact["correction_suggestion"] is None
+
+
+def test_query_whitespace_is_cleaned_without_conflating_display_and_identity():
+    rows = [_product("1", "Effaclar Gel")]
+    result = search_products(rows, "  Effaclar   Gel  ")
+    assert result["query"]["raw"] == "Effaclar Gel"
+    assert result["query"]["normalized"] == "effaclar gel"
+    assert result["total_count"] == 1
+    assert search_products(rows, "    ")["total_count"] == 0
+
+
+def test_protected_terms_are_never_spelling_corrected():
+    rows = [_product("1", "Vitamin D3 500 mg"), _product("2", "Cicaplast B5 SPF 50")]
+    for query in ("D3", "B5", "SPF 50", "500 mg"):
+        result = search_products(rows, query)
+        assert result["correction_suggestion"] is None
 
 
 def test_strength_measurement_and_identifier_safety():
@@ -212,3 +244,47 @@ def test_only_approved_discovery_metadata_is_searchable():
     suggested = _product("1", "Neutral", discovery_metadata={"status": "suggested", "values": {"need": ["ndjeshme"]}})
     approved = _product("2", "Neutral", discovery_metadata={"status": "approved", "values": {"need": ["ndjeshme"]}})
     assert [r.product["_id"] for r in search_products([suggested, approved], "ndjeshme")["matches"]] == ["2"]
+
+
+def test_ajax_listing_preserves_resolved_400ml_and_200ml_variant_contract():
+    parent = _product("p1", "Effaclar Gel", variants=[
+        {"id":"v200", "attributes":{"Volume":"200 ml"}, "price":18.05,
+         "image_url":"/200.jpg", "in_stock":True},
+        {"id":"v400", "attributes":{"Volume":"400 ml"}, "price":26.30,
+         "image_url":"/400.jpg", "in_stock":True},
+    ])
+    for query, variant_id, price, image in (
+        ("Effaclar 400 ml", "v400", 26.30, "/400.jpg"),
+        ("Effaclar 200 ml", "v200", 18.05, "/200.jpg"),
+    ):
+        match = search_products([parent], query)["matches"][0]
+        card = serialize_listing_product(apply_match_display(parent, match))
+        assert card["displayed_variant"]["id"] == variant_id
+        assert card["matched_variant"]["id"] == variant_id
+        assert card["direct_add_variant_id"] == variant_id
+        assert card["direct_add_allowed"] is True
+        assert card["product_url"] == f"/product/p1?variant={variant_id}"
+        assert card["price"] == price
+        assert card["image_url"] == image
+        assert card["in_stock"] is True
+
+
+def test_ajax_listing_never_direct_adds_an_explicit_selection_variant():
+    parent = _product("shoe", "Orthopedic Shoe", variants=[
+        {"id":"s38", "attributes":{"Size":"38"}, "price":45, "in_stock":True},
+        {"id":"s39", "attributes":{"Size":"39"}, "price":45, "in_stock":True},
+    ])
+    match = search_products([parent], "Orthopedic Shoe 38")["matches"][0]
+    card = serialize_listing_product(apply_match_display(parent, match))
+    assert card["product_url"] == "/product/shoe?variant=s38"
+    assert card["variant_selection_required"] is True
+    assert card["direct_add_allowed"] is False
+    assert card["direct_add_variant_id"] is None
+
+
+def test_ajax_listing_keeps_ordinary_product_navigation_and_direct_add():
+    card = serialize_listing_product(_product("plain", "Ordinary Product", price=8.5))
+    assert card["product_url"] == "/product/plain"
+    assert card["direct_add_allowed"] is True
+    assert card["direct_add_variant_id"] is None
+    assert card["variant_selection_required"] is False

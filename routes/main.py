@@ -7,7 +7,9 @@ from models.categories import CATEGORIES
 from models.banner import Banner
 from models.conversation import Conversation
 from services.discovery import search_result_contract
-from services.product_search import search_collection, serialize_match
+from services.product_search import (
+    clean_query_text, search_collection, serialize_listing_product, serialize_match,
+)
 from services.product_taxonomy import (
     BADGE_PRIORITIES, public_characteristic_config, resolve_category,
     resolve_subcategory,
@@ -20,6 +22,7 @@ import json
 import math
 import urllib.request
 import urllib.error
+import urllib.parse
 import os
 import ssl
 import certifi
@@ -835,7 +838,8 @@ def products():
         canonical_subcategory = resolve_subcategory(category, subcategory)
         if canonical_subcategory:
             subcategory = canonical_subcategory['label']
-    search_query = request.args.get('search') or request.args.get('q', '')
+    search_query = clean_query_text(request.args.get('search') or request.args.get('q', ''))
+    literal_search = request.args.get('original') == '1'
     offer_name = request.args.get('offer_name', '').strip()
     
     # Custom products comma separated support
@@ -866,13 +870,61 @@ def products():
     _bf_promo_active = get_bf_promo_status()['active']
     _db_discount_only = discount_only and not _bf_promo_active
 
-    products, total_pages, total_count = Product.get_paginated(
+    listing_result = Product.get_paginated(
         page, per_page, category, search_query, subcategory,
         sort=sort, brand=brand, min_price=min_price, max_price=max_price,
         discount_only=_db_discount_only, best_seller_only=best_sellers,
         no_discount=no_discount, pharmacist_choice=pharmacist_choice,
         offer_name=offer_name or None, product_labels=product_labels,
-        seed=seed
+        seed=seed, literal_search=literal_search, return_search_meta=bool(search_query)
+    )
+    if search_query:
+        products, total_pages, total_count, search_meta = listing_result
+    else:
+        products, total_pages, total_count = listing_result
+        search_meta = None
+
+    correction_query = None if literal_search or not search_meta else search_meta.get('correction_suggestion')
+    display_search_query = correction_query or search_query
+    broader_query = None
+    broader_count = 0
+    if search_query and total_count == 0 and not literal_search:
+        # Volume-only recovery is safe to broaden. Strengths/concentrations and
+        # personal-fit dimensions are deliberately not stripped automatically.
+        candidate = re.sub(r'(?i)(?:^|\s)\d+(?:[.,]\d+)?\s*(?:ml|l)\s*$', '', search_query).strip()
+        if candidate and candidate != search_query:
+            _, _, broader_count = Product.get_paginated(
+                1, 1, category, candidate, subcategory, sort='relevance', brand=brand,
+                min_price=min_price, max_price=max_price, discount_only=_db_discount_only,
+                best_seller_only=best_sellers, no_discount=no_discount,
+                pharmacist_choice=pharmacist_choice, offer_name=offer_name or None,
+                product_labels=product_labels, seed=seed,
+            )
+            if broader_count:
+                broader_query = candidate
+
+    has_active_filters = any((
+        category != 'all', subcategory != 'all', brand != 'all', min_price is not None,
+        max_price is not None, discount_only, no_discount, best_sellers,
+        pharmacist_choice, bool(product_labels), bool(offer_name),
+    ))
+    current_args = request.args.to_dict(flat=True)
+    def _products_url_with(**changes):
+        params = dict(current_args)
+        params.pop('ajax', None); params.pop('q', None); params.pop('page', None)
+        for key, value in changes.items():
+            if value in (None, '', False): params.pop(key, None)
+            else: params[key] = str(value)
+        query_string = urllib.parse.urlencode(params)
+        return f"{url_for('main.products')}?{query_string}" if query_string else url_for('main.products')
+
+    original_search_url = _products_url_with(search=search_query, original='1') if correction_query else None
+    corrected_search_url = _products_url_with(search=correction_query, original=None) if correction_query else None
+    broader_search_url = _products_url_with(search=broader_query, original=None) if broader_query else None
+    clear_filters_url = _products_url_with(
+        category=None, subcategory=None, brand=None, min_price=None, max_price=None,
+        discount_only=None, no_discount=None, best_sellers=None, pharmacist_choice=None,
+        labels=None, offer_name=None,
     )
     
     # Get all unique brands for the filter sidebar
@@ -984,35 +1036,11 @@ def products():
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.args.get('ajax') == '1':
         results = []
         for p in products:
-            results.append({
-                'id': str(p['_id']),
-                'name': p['name'],
-                'brand': p.get('brand', ''),
-                'price': p['price'],
-                'discount_price': p.get('discount_price'),
-                'offer_type': p.get('offer_type'),
-                'multi_buy_type': p.get('multi_buy_type'),
-                'offer_badge_text': p.get('offer_badge_text'),
-                'offer_detail_text': p.get('offer_detail_text'),
-                'image_url': p.get('image_url'),
-                'images': p.get('images', []),
-                'category': p.get('category'),
-                'subcategory': p.get('subcategory'),
-                'in_stock': p.get('in_stock', True),
-                'size': p.get('size', ''),
-                'is_best_seller': p.get('is_best_seller', False),
-                'is_pharmacist_choice': p.get('is_pharmacist_choice', False),
-                'featured': p.get('featured', False),
-                'labels': p.get('labels', []),
-                'is_favorite': (current_user.is_authenticated and p.get('favorites') and current_user.id in p.get('favorites')) or
-                               (not current_user.is_authenticated and str(p['_id']) in session.get('liked_products', [])),
-                'auto_oct_discount': p.get('auto_oct_discount', False),
-                'auto_bf_discount': p.get('auto_bf_discount', False),
-                'bf_badge_pct': p.get('bf_badge_pct'),
-                'display_price': p.get('display_price', p.get('price')),
-                'display_original_price': p.get('display_original_price'),
-                'discount_until': p.get('discount_until'),
-            })
+            is_favorite = (
+                (current_user.is_authenticated and p.get('favorites') and current_user.id in p.get('favorites'))
+                or (not current_user.is_authenticated and str(p['_id']) in session.get('liked_products', []))
+            )
+            results.append(serialize_listing_product(p, is_favorite=is_favorite))
         
         return jsonify({
             'products': results,
@@ -1031,6 +1059,17 @@ def products():
             'brand_counts': ajax_brand_counts,
             'cat_counts': ajax_cat_counts,
             'subcat_counts': ajax_subcat_counts,
+            'search_query': search_query,
+            'display_search_query': display_search_query,
+            'correction_query': correction_query,
+            'literal_search': literal_search,
+            'broader_query': broader_query,
+            'broader_count': broader_count,
+            'has_active_filters': has_active_filters,
+            'original_search_url': original_search_url,
+            'corrected_search_url': corrected_search_url,
+            'broader_search_url': broader_search_url,
+            'clear_filters_url': clear_filters_url,
         })
 
     # Compute slider ceiling from highest product price in the DB
@@ -1093,7 +1132,17 @@ def products():
                          total_products_all=total_products_all,
                          subcat_counts=subcat_counts,
                          brand_counts=brand_counts,
-                         seed=seed)
+                         seed=seed,
+                         display_search_query=display_search_query,
+                         correction_query=correction_query,
+                         literal_search=literal_search,
+                         broader_query=broader_query,
+                         broader_count=broader_count,
+                         has_active_filters=has_active_filters,
+                         original_search_url=original_search_url,
+                         corrected_search_url=corrected_search_url,
+                         broader_search_url=broader_search_url,
+                         clear_filters_url=clear_filters_url)
 
     # Debug print
     print(f"Products found: {len(products)} on page {page} in category {category} subcategory {subcategory} search: {search_query}")
@@ -1354,7 +1403,8 @@ def toggle_favorite(product_id):
 
 @main.route('/api/search')
 def search_api():
-    query = request.args.get('q', '').strip()
+    query = clean_query_text(request.args.get('q', ''))
+    literal_search = request.args.get('original') == '1'
     limit = min(max(request.args.get('limit', 20, type=int), 1), 30)
     structured_response = request.args.get('include_count') == '1'
     active_filter = request.args.get('filter', '').strip()
@@ -1415,11 +1465,35 @@ def search_api():
             page_size=limit,
             sort='relevance',
             discount_only=discount_filter,
+            literal=literal_search,
         )
         results = [serialize_match(match) for match in search['matches']]
         if structured_response:
             brands = sorted({item['brand'] for item in results if item.get('brand')})
             categories = sorted({item['category'] for item in results if item.get('category')})
+            suggestion_terms = ('gel', 'duo', 'serum', 'krem', 'refill', 'mat', 'cleanser', 'shampo')
+            query_root = (search.get('correction_suggestion') or query).split()[0] if query else ''
+            suggestions = []
+            for match in search['matches']:
+                normalized_name = str(match.product.get('name') or '').lower()
+                for term in suggestion_terms:
+                    candidate = f'{query_root} {term}'.strip()
+                    if term in normalized_name and candidate.lower() != query.lower() and candidate.lower() not in {
+                        value.lower() for value in suggestions
+                    }:
+                        suggestions.append(candidate)
+                if len(suggestions) >= 3:
+                    break
+            broader_query = None
+            if search['total_count'] == 0 and not literal_search:
+                candidate = re.sub(r'(?i)(?:^|\s)\d+(?:[.,]\d+)?\s*(?:ml|l)\s*$', '', query).strip()
+                if candidate and candidate != query:
+                    broader = search_collection(
+                        mongo.db.products, candidate, base_filter=base_filter, page=1,
+                        page_size=1, sort='relevance', discount_only=discount_filter,
+                    )
+                    if broader['total_count']:
+                        broader_query = candidate
             return jsonify(search_result_contract(
                 results,
                 search['total_count'],
@@ -1431,8 +1505,13 @@ def search_api():
                 correction_suggestion=search['correction_suggestion'],
                 matching_brands=brands,
                 matching_categories=categories,
-                suggestions=[],
+                suggestions=suggestions,
                 empty_result=search['total_count'] == 0,
+                original_query=query,
+                corrected_query=search['correction_suggestion'],
+                correction_applied=bool(search['correction_suggestion'] and not literal_search),
+                literal_search=literal_search,
+                broader_query=broader_query,
                 search_version=search['version'],
             ))
         return jsonify(results)
